@@ -3213,6 +3213,19 @@ inside playHeistSound).
   jarsigner-signed with play_signing keystore, verified: vc=6, minSdk=24,
   orientation meta still absent. Published /frontend/public/forkfate-v6-api36.aab,
   deleted v5 from public. minSdk 24 = Android 7.0+ requirement.
+
+## 2026-06 fork part 153: Promo music replaced with fire crackle (copyright fix)
+- User: new video STILL contained the YouTube-blocked Pixabay "reaper-ambient"
+  track (it carried beds A/B; only tutorial had Lyria2 music). User final pick:
+  "just use the fire crackling noise throughout".
+- assemble_promo_v5.sh: all 3 music beds replaced by ONE continuous
+  golem-furnace-crackle.mp3 bed (7.8s -> FADE 64.1s +3 tail), loudnorm
+  I=-28:TP=-6:LRA=9 (source mean was -41dB, too quiet), fades 1.5s in/3s out.
+  Sora intro/outro audio + end-card hall ambience unchanged. ZERO licensed
+  music remains in the video.
+- Rebuilt: 83.6s 1080x1920 20.9MB. Bed levels verified ~-29..-33dB vs outro
+  -22.6dB. gen_promo_ambient.py Lyria2 run was started then cancelled (user
+  changed direction mid-generation).
 - SECURITY AUDIT (read-only, CONDITIONAL PASS): SEC-001 MED keystore+password
   plaintext in /app/play_signing (user to save offline, then delete + consider
   key rotation); SEC-002 LOW .aab in public web root (remove after user

@@ -3,8 +3,9 @@
 # outro + end card. Changes vs v4:
 #  * ALL sponsor content consolidated into ONE chapter (scratch-off -> points/
 #    coupon -> become-a-sponsor) right before the outro — it was split in two.
-#  * Tutorial segment gets its own generated music bed (tutorial_music.wav via
-#    Fal Lyria 2); reaper-ambient carries the rest, as before.
+#  * ONE continuous fire-crackle ambience bed (golem-furnace-crackle.mp3)
+#    carries the whole video — no licensed music anywhere (user pick after a
+#    YouTube copyright flag on the old Pixabay track).
 # Output: /app/frontend/public/promo/forkfate-promo.mp4 (1080x1920)
 set -e
 R=/app/scripts/promo_rec
@@ -113,18 +114,13 @@ TUT_MS=$(python3 -c "print(int(float('$TUT_START')*1000))")
 TUTEND_MS=$(python3 -c "print(int(float('$TUT_END')*1000))")
 echo "DUR=$DUR TUT_START=$TUT_START TUT_END=$TUT_END FADE=$FADE"
 
-# Bed A: reaper-ambient from 7.8s, fading OUT into the tutorial.
-# Bed T: generated tutorial music exactly over the tutorial segment.
-# Bed B: reaper-ambient returns after the tutorial, fading out before the outro
-#        so the Sora hall ambience carries the outro + end card alone.
+# One continuous fire-crackle bed (golem-furnace-crackle): starts after the
+# Sora intro hook, runs under the whole video, fades out before the outro so
+# the Sora hall ambience carries the outro + end card alone.
 ffmpeg -y -v error -i $W/concat.mp4 \
- -stream_loop 3 -i /app/frontend/public/reaper-ambient.mp3 \
- -i /app/scripts/tutorial_music.wav \
- -stream_loop 3 -i /app/frontend/public/reaper-ambient.mp3 \
+ -stream_loop 2 -i /app/frontend/public/golem-furnace-crackle.mp3 \
  -filter_complex "\
-[1:a]atrim=0:$(python3 -c "print(float('$TUT_START')-7.8+1.2)"),adelay=7800|7800,volume=0.6,afade=t=in:st=7.8:d=1.5,afade=t=out:st=$(python3 -c "print(float('$TUT_START')-1.2)"):d=1.2[ma];\
-[2:a]atrim=0:$TUT_LEN,adelay=$TUT_MS|$TUT_MS,volume=0.5,afade=t=in:st=$TUT_START:d=1.2,afade=t=out:st=$(python3 -c "print(float('$TUT_END')-1.6)"):d=1.6[mt];\
-[3:a]atrim=0:$B_LEN,adelay=$TUTEND_MS|$TUTEND_MS,volume=0.6,afade=t=in:st=$TUT_END:d=1.5,afade=t=out:st=$FADE:d=3[mb];\
-[0:a][ma][mt][mb]amix=inputs=4:duration=first:dropout_transition=0:normalize=0[a]" \
+[1:a]atrim=0:$(python3 -c "print(float('$FADE')+3.0-7.8)"),loudnorm=I=-28:TP=-6:LRA=9,aresample=44100,adelay=7800|7800,afade=t=in:st=7.8:d=1.5,afade=t=out:st=$FADE:d=3[mb];\
+[0:a][mb]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[a]" \
  -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 128k /app/frontend/public/promo/forkfate-promo.mp4
 echo "FINAL:"; ffprobe -v quiet -show_entries format=duration,size -of csv=p=0 /app/frontend/public/promo/forkfate-promo.mp4
