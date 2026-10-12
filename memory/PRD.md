@@ -3205,6 +3205,22 @@ inside playHeistSound).
   non-replayable kinds keep Collection-only. ES: "Replay"->"Repetir".
 - Verified live: grave heist -> toast with both buttons -> Replay re-strikes.
 
+## 2026-06 fork part 152b: AAB v6 (minSdk 24) + security audit
+- Play rejected v5 upload: "automatic protection requires minSdkVersion >= 24"
+  (bundle had 23). Built /app/tmp/aab_v5/v6/patch_minsdk.py (reuses
+  patch_manifest.py protobuf primitives): uses-sdk minSdkVersion 23->24 +
+  versionCode 5->6 (string + compiled prim). Re-zipped unsigned bundle,
+  jarsigner-signed with play_signing keystore, verified: vc=6, minSdk=24,
+  orientation meta still absent. Published /frontend/public/forkfate-v6-api36.aab,
+  deleted v5 from public. minSdk 24 = Android 7.0+ requirement.
+- SECURITY AUDIT (read-only, CONDITIONAL PASS): SEC-001 MED keystore+password
+  plaintext in /app/play_signing (user to save offline, then delete + consider
+  key rotation); SEC-002 LOW .aab in public web root (remove after user
+  confirms Play upload done — v6 currently public on purpose); SEC-003 LOW
+  ALLOW_PREVIEW_ORIGINS=1 trusted in prod CORS (set false at next redeploy);
+  SEC-004 LOW raw IPs in feedback/geo_diag/merch_interest (hash + TTL — fix
+  pending user approval). Core auth/injection/PayPal/secret handling all passed.
+
 ## 2026-06 fork part 150: Google Play promo video v5 — COMPLETE
 - New portrait promo assembled: /app/frontend/public/promo/forkfate-promo.mp4
   (1080x1920, ~88.4s, 22MB). Verified via ffprobe post-fork.
