@@ -3243,6 +3243,23 @@ inside playHeistSound).
   any old raw "ip" fields to ip_hash in feedback/merch_interest, deletes
   old-format geo_diag rows. Ran in preview (8 rows removed); production
   self-scrubs on next redeploy.
+
+## 2026-06 fork part 155: Promo v7 — page-flip audio + plate fix; .aab cleanup
+- User: drop the crackle bed, use page-flip sfx between sections; fix the plate
+  landing at an odd angle (not flush) in the outro.
+- assemble_promo_v5.sh: NO music beds now — [0:a] concat audio (Sora intro/outro
+  + end-card ambience, UI sections silent) + 8 turn-page.mp3 flips (volume=8dB,
+  asplit/adelay/amix) at computed section-cut ms boundaries.
+- PLATE FIX: Sora outro had the plate hovering tilted the whole shot. Extracted
+  8.2s frame -> Gemini image edit (plate flush + contact shadow, bg identical)
+  -> /app/scripts/outro_fixed.png (cropped 711x1264 center to restore 9:16,
+  scaled 1080x1920). s6b now: live outro 0-4.7s -> xfade 0.6s -> corrected
+  still with zoompan slow push-in, original audio, -t 9.5.
+- Verified: 83.6s, flips peak -3..-13dB at cuts, -91dB silence between, frames
+  at 70.5/73.5/76s confirm flush plate + push-in.
+- forkfate-v6-api36.aab REMOVED from frontend/public (SEC-002) after user
+  confirmed Play upload. Keystore (SEC-001) still in /app/play_signing pending
+  user confirmation they saved it offline.
 - Verified: live curl merch/notify + stats/pageview OK; Mongo spot-check shows
   hash-only docs, zero raw-IP docs remain.
 - SEC-001/002 (keystore + public .aab removal) still pending user's Play upload

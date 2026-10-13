@@ -3,9 +3,10 @@
 # outro + end card. Changes vs v4:
 #  * ALL sponsor content consolidated into ONE chapter (scratch-off -> points/
 #    coupon -> become-a-sponsor) right before the outro — it was split in two.
-#  * ONE continuous fire-crackle ambience bed (golem-furnace-crackle.mp3)
-#    carries the whole video — no licensed music anywhere (user pick after a
-#    YouTube copyright flag on the old Pixabay track).
+#  * NO music beds: silence between intro and outro, page-flip sfx on every
+#    section cut (user pick after a YouTube copyright flag on the old track).
+#  * Outro plate fix: corrected still (plate flush on table) replaces the back
+#    half of the Sora outro via crossfade + slow push-in.
 # Output: /app/frontend/public/promo/forkfate-promo.mp4 (1080x1920)
 set -e
 R=/app/scripts/promo_rec
@@ -82,9 +83,14 @@ ffmpeg -y -v error -ss 3.2 -t 6.8 -i $W/pre9.mp4 $sil -vf "\
 $(txt "Own a local spot or franchise?" 0.4 3.0 300 56),\
 $(txt "Sponsor the app in two taps" 3.4 6.6 300 58)" $enc $W/s5b.mp4
 
-# 6) Sora outro (clean, no captions)
-ffmpeg -y -v error -i /app/scripts/promo_outro.mp4 -vf "scale=1080:1920:flags=lanczos,fps=30" \
- -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -c:a aac -ar 44100 $W/s6b.mp4
+# 6) Sora outro + plate fix: live footage until the reaper fades (~4.7s), then
+#    crossfade into a corrected still (plate sits flush on the table — the Sora
+#    take had it hovering at an odd angle) with a slow push-in. Original audio.
+ffmpeg -y -v error -i /app/scripts/promo_outro.mp4 -i /app/scripts/outro_fixed.png -filter_complex "\
+[0:v]scale=1080:1920:flags=lanczos,fps=30[va];\
+[1:v]zoompan=z='1+0.00045*on':x='(iw-iw/zoom)/2':y='(ih-ih/zoom)/2':d=162:s=1080x1920:fps=30[vb];\
+[va][vb]xfade=transition=fade:duration=0.6:offset=4.7[v]" \
+ -map "[v]" -map 0:a -t 9.5 -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -c:a aac -ar 44100 $W/s6b.mp4
 
 # 7) End card 7s
 RED=0xE8232B
@@ -102,25 +108,26 @@ drawtext=fontfile=$SANS:text='© 2026 Fork·Fate · All rights reserved':fontcol
 for i in 0 1 1b 2 4 2b 3 5b 6b 6; do echo "file '$W/s$i.mp4'"; done > $W/list.txt
 ffmpeg -y -v error -f concat -safe 0 -i $W/list.txt -c copy $W/concat.mp4
 
-# ---- MUSIC BEDS ----
+# ---- AUDIO: no music beds. Silence between intro and outro, with a page-flip
+# sfx (turn-page.mp3) on every section cut. Sora intro/outro + end card keep
+# their own audio.
 d() { ffprobe -v quiet -show_entries format=duration -of csv=p=0 "$1"; }
 DUR=$(d $W/concat.mp4)
-TUT_START=$(python3 -c "print($(d $W/s0.mp4)+$(d $W/s1.mp4)+$(d $W/s1b.mp4)+$(d $W/s1c.mp4))")
-TUT_LEN=$(d $W/s2.mp4)
-TUT_END=$(python3 -c "print($TUT_START+$TUT_LEN)")
-FADE=$(python3 -c "print(float('$DUR')-19.5)")
-B_LEN=$(python3 -c "print(float('$FADE')+3.0-float('$TUT_END'))")
-TUT_MS=$(python3 -c "print(int(float('$TUT_START')*1000))")
-TUTEND_MS=$(python3 -c "print(int(float('$TUT_END')*1000))")
-echo "DUR=$DUR TUT_START=$TUT_START TUT_END=$TUT_END FADE=$FADE"
+A0=$(d $W/s0.mp4); A1=$(d $W/s1.mp4); A1B=$(d $W/s1b.mp4); A2=$(d $W/s2.mp4)
+A4=$(d $W/s4.mp4); A2B=$(d $W/s2b.mp4); A3=$(d $W/s3.mp4); A5B=$(d $W/s5b.mp4)
+MS() { python3 -c "print(int(($1)*1000))"; }
+F1=$(MS "$A0");                       F2=$(MS "$A0+$A1")
+F3=$(MS "$A0+$A1+$A1B");              F4=$(MS "$A0+$A1+$A1B+$A2")
+F5=$(MS "$A0+$A1+$A1B+$A2+$A4");      F6=$(MS "$A0+$A1+$A1B+$A2+$A4+$A2B")
+F7=$(MS "$A0+$A1+$A1B+$A2+$A4+$A2B+$A3")
+F8=$(MS "$A0+$A1+$A1B+$A2+$A4+$A2B+$A3+$A5B")
+echo "DUR=$DUR flips at ms: $F1 $F2 $F3 $F4 $F5 $F6 $F7 $F8"
 
-# One continuous fire-crackle bed (golem-furnace-crackle): starts after the
-# Sora intro hook, runs under the whole video, fades out before the outro so
-# the Sora hall ambience carries the outro + end card alone.
-ffmpeg -y -v error -i $W/concat.mp4 \
- -stream_loop 2 -i /app/frontend/public/golem-furnace-crackle.mp3 \
+ffmpeg -y -v error -i $W/concat.mp4 -i /app/frontend/public/turn-page.mp3 \
  -filter_complex "\
-[1:a]atrim=0:$(python3 -c "print(float('$FADE')+3.0-7.8)"),loudnorm=I=-28:TP=-6:LRA=9,aresample=44100,adelay=7800|7800,afade=t=in:st=7.8:d=1.5,afade=t=out:st=$FADE:d=3[mb];\
-[0:a][mb]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[a]" \
+[1:a]volume=8dB,asplit=8[p1][p2][p3][p4][p5][p6][p7][p8];\
+[p1]adelay=$F1|$F1[q1];[p2]adelay=$F2|$F2[q2];[p3]adelay=$F3|$F3[q3];[p4]adelay=$F4|$F4[q4];\
+[p5]adelay=$F5|$F5[q5];[p6]adelay=$F6|$F6[q6];[p7]adelay=$F7|$F7[q7];[p8]adelay=$F8|$F8[q8];\
+[0:a][q1][q2][q3][q4][q5][q6][q7][q8]amix=inputs=9:duration=first:dropout_transition=0:normalize=0[a]" \
  -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 128k /app/frontend/public/promo/forkfate-promo.mp4
 echo "FINAL:"; ffprobe -v quiet -show_entries format=duration,size -of csv=p=0 /app/frontend/public/promo/forkfate-promo.mp4
