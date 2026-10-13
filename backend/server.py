@@ -120,6 +120,24 @@ async def startup_event():
     asyncio.create_task(_reconcile_loop())
     asyncio.create_task(_monthly_summary_loop())
     asyncio.create_task(_coupon_recap_loop())
+    asyncio.create_task(_scrub_raw_ips())
+
+
+async def _scrub_raw_ips():
+    """One-time privacy scrub (SEC-004): replace any raw IPs persisted by older
+    builds with salted hashes. Idempotent; new writes are hash-only."""
+    from core import db, hash_ip
+    try:
+        for col in (db.feedback, db.merch_interest):
+            async for doc in col.find({"ip": {"$exists": True}}, {"_id": 1, "ip": 1}):
+                await col.update_one(
+                    {"_id": doc["_id"]},
+                    {"$set": {"ip_hash": hash_ip(doc.get("ip") or "")}, "$unset": {"ip": ""}},
+                )
+        res = await db.geo_diag.delete_many({"chosen": {"$exists": True}})
+        logger.info(f"Raw IP scrub done (old geo_diag rows removed: {res.deleted_count})")
+    except Exception as e:
+        logger.warning(f"Raw IP scrub error: {e}")
 
 
 @app.on_event("shutdown")

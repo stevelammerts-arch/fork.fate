@@ -2,7 +2,7 @@
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, Request
 
-from core import db, rate_limit, require_admin, client_ip
+from core import db, rate_limit, require_admin, client_ip, hash_ip
 from models import MerchNotify
 
 router = APIRouter()
@@ -19,7 +19,7 @@ async def merch_notify(payload: MerchNotify, request: Request):
             "design": payload.design,
             "product_key": payload.product_key,
             "created_at": datetime.now(timezone.utc).isoformat(),
-            "ip": client_ip(request),
+            "ip_hash": hash_ip(client_ip(request)),
         }},
         upsert=True,
     )

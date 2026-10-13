@@ -8,6 +8,7 @@ import re
 import time
 import math
 import hmac
+import hashlib
 import secrets
 import asyncio
 import ipaddress
@@ -638,6 +639,11 @@ async def _google_reserve() -> bool:
             import asyncio
             asyncio.create_task(_send_google_cap_alert(used))
     return True
+
+
+def hash_ip(ip: str) -> str:
+    """Privacy: visitor IPs are only ever persisted as salted hashes."""
+    return hashlib.sha256(f"ffgeo:{ip}".encode()).hexdigest()[:32]
 
 
 def client_ip(request: Request) -> str:

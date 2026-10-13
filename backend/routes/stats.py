@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field, field_validator
 from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
-from core import db, rate_limit, client_ip, is_infra_ip
+from core import db, rate_limit, client_ip, is_infra_ip, hash_ip
 
 router = APIRouter()
 
@@ -141,7 +141,7 @@ async def _ensure_pageview_indexes():
 
 
 def _hash_ip(ip: str) -> str:
-    return hashlib.sha256(f"ffgeo:{ip}".encode()).hexdigest()[:32]
+    return hash_ip(ip)
 
 
 _geo_reset_done = False
@@ -226,10 +226,10 @@ async def record_pageview(request: Request):
         return {"counted": False}
     geo = await _geo_for_ip(ip, request)
     await db.geo_diag.insert_one({
-        "xff": xff,
-        "cf": request.headers.get("cf-connecting-ip", ""),
-        "peer": request.client.host if request.client else "",
-        "chosen": ip,
+        "xff_hash": _hash_ip(xff) if xff else "",
+        "cf_hash": _hash_ip(request.headers.get("cf-connecting-ip", "")) if request.headers.get("cf-connecting-ip") else "",
+        "peer_hash": _hash_ip(request.client.host) if request.client else "",
+        "chosen_hash": ip_hash,
         "geo": geo,
         "ts": now,
         "expire_at": now + timedelta(days=3),

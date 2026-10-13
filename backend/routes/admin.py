@@ -7,7 +7,7 @@ from datetime import datetime, timezone, timedelta
 from fastapi import APIRouter, HTTPException, Depends, Request, Response
 from pydantic import BaseModel
 
-from core import (db, rate_limit, require_admin, create_admin_token, client_ip,
+from core import (db, rate_limit, require_admin, create_admin_token, client_ip, hash_ip,
                   check_login_lockout, record_login_failure, clear_login_failures,
                   set_admin_cookie, clear_admin_cookie,
                   ADMIN_PASSWORD, SPONSOR_PRICE, SPONSOR_PRICE_ANNUAL, FALLBACK_IMG,
@@ -60,7 +60,7 @@ async def submit_feedback(payload: FeedbackCreate, request: Request):
         "email": (payload.email or "").strip(),
         "page": (payload.page or "").strip(),
         "ua": request.headers.get("user-agent", "")[:300],
-        "ip": client_ip(request),
+        "ip_hash": hash_ip(client_ip(request)),
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
     await db.feedback.insert_one(dict(doc))

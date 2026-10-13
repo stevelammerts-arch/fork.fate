@@ -3234,6 +3234,20 @@ inside playHeistSound).
   SEC-004 LOW raw IPs in feedback/geo_diag/merch_interest (hash + TTL — fix
   pending user approval). Core auth/injection/PayPal/secret handling all passed.
 
+## 2026-06 fork part 154: SEC-004 IP privacy fix — DONE
+- core.py: new hash_ip() (salted sha256, same scheme stats used); stats._hash_ip
+  now delegates. feedback (admin.py) + merch_interest (merch.py) store ip_hash
+  only. geo_diag stores xff_hash/cf_hash/peer_hash/chosen_hash (raw headers
+  gone); TTL index already existed.
+- server.py startup: _scrub_raw_ips() one-time idempotent migration — rewrites
+  any old raw "ip" fields to ip_hash in feedback/merch_interest, deletes
+  old-format geo_diag rows. Ran in preview (8 rows removed); production
+  self-scrubs on next redeploy.
+- Verified: live curl merch/notify + stats/pageview OK; Mongo spot-check shows
+  hash-only docs, zero raw-IP docs remain.
+- SEC-001/002 (keystore + public .aab removal) still pending user's Play upload
+  confirmation. SEC-003 (ALLOW_PREVIEW_ORIGINS=false) pending next redeploy.
+
 ## 2026-06 fork part 150: Google Play promo video v5 — COMPLETE
 - New portrait promo assembled: /app/frontend/public/promo/forkfate-promo.mp4
   (1080x1920, ~88.4s, 22MB). Verified via ffprobe post-fork.
