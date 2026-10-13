@@ -214,8 +214,9 @@ async def record_pageview(request: Request):
     # log + persist the raw chain so a production log/DB read can calibrate the
     # hop-stripping if visitors ever collapse onto one location again.
     xff = request.headers.get("x-forwarded-for", "")
-    logging.info(f"pageview geo: xff=[{xff}] cf={request.headers.get('cf-connecting-ip', '-')} "
-                 f"peer={request.client.host if request.client else '-'} chosen={ip}")
+    logging.info(f"pageview geo: xff_hash=[{_hash_ip(xff) if xff else '-'}] "
+                 f"cf_hash={_hash_ip(request.headers.get('cf-connecting-ip')) if request.headers.get('cf-connecting-ip') else '-'} "
+                 f"peer_hash={_hash_ip(request.client.host) if request.client else '-'} chosen_hash={_hash_ip(ip)}")
     ip_hash = _hash_ip(ip)
     now = datetime.now(timezone.utc)
     recent = await db.pageviews.find_one(

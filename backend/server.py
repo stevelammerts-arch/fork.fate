@@ -134,6 +134,13 @@ async def _scrub_raw_ips():
                     {"_id": doc["_id"]},
                     {"$set": {"ip_hash": hash_ip(doc.get("ip") or "")}, "$unset": {"ip": ""}},
                 )
+        # Sponsors wrote raw created_ip before this fix; hashes have no dots/colons
+        # so the regex filter makes this pass idempotent.
+        async for doc in db.sponsors.find({"created_ip": {"$regex": "[.:]"}}, {"_id": 1, "created_ip": 1}):
+            await db.sponsors.update_one(
+                {"_id": doc["_id"]},
+                {"$set": {"created_ip": hash_ip(doc["created_ip"])}},
+            )
         res = await db.geo_diag.delete_many({"chosen": {"$exists": True}})
         logger.info(f"Raw IP scrub done (old geo_diag rows removed: {res.deleted_count})")
     except Exception as e:

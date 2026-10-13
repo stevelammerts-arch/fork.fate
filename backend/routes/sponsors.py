@@ -7,7 +7,7 @@ from fastapi import APIRouter, HTTPException, Request, Depends, UploadFile, File
 from fastapi.responses import Response
 
 from core import (
-    db, logger, rate_limit, client_ip, origin_allowed, SPONSOR_PRICE,
+    db, logger, rate_limit, client_ip, hash_ip, origin_allowed, SPONSOR_PRICE,
     SPONSOR_PRICE_ANNUAL, SPONSOR_PRICE_CHAIN, SPONSOR_PRICE_CHAIN_ANNUAL,
     sponsor_fallback_image, storage_put, storage_get, STORAGE_APP,
     PAYPAL_BASE, PAYPAL_ENV, PAYPAL_CLIENT_ID, PAYPAL_SECRET, PAYPAL_WEBHOOK_ID,
@@ -290,7 +290,7 @@ async def sponsors_subscribe(payload: SponsorSubscribe, request: Request):
         raise HTTPException(status_code=503, detail="Online sponsorship isn't available yet — please email us.")
     if not origin_allowed(payload.origin):
         raise HTTPException(status_code=400, detail="Invalid origin")
-    ip = client_ip(request)
+    ip = hash_ip(client_ip(request))  # privacy: only the salted hash is kept/queried
     # Abuse cap: limit unapproved pending sponsors per source in the last 24h.
     day_ago = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
     pending_recent = await db.sponsors.count_documents({

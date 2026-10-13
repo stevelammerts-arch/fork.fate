@@ -78,7 +78,7 @@ _PREVIEW_ORIGIN_REGEX = r"https://[a-z0-9-]+\.preview\.emergentagent\.com$"
 # Emergent's own deployment host (used when the custom domain isn't in play yet,
 # e.g. during a fresh deploy before DNS cutover, or when hitting the raw URL directly).
 _EMERGENT_HOST_REGEX = r"https://[a-z0-9-]+\.emergent\.host$"
-ALLOW_PREVIEW_ORIGINS = os.environ.get("ALLOW_PREVIEW_ORIGINS", "true").strip().lower() not in ("0", "false", "no")
+ALLOW_PREVIEW_ORIGINS = os.environ.get("ALLOW_PREVIEW_ORIGINS", "false").strip().lower() not in ("0", "false", "no")
 ALLOWED_ORIGIN_REGEX = (
     f"{_PROD_ORIGIN_REGEX}|{_EMERGENT_HOST_REGEX}|{_PREVIEW_ORIGIN_REGEX}" if ALLOW_PREVIEW_ORIGINS
     else f"{_PROD_ORIGIN_REGEX}|{_EMERGENT_HOST_REGEX}"
@@ -642,8 +642,10 @@ async def _google_reserve() -> bool:
 
 
 def hash_ip(ip: str) -> str:
-    """Privacy: visitor IPs are only ever persisted as salted hashes."""
-    return hashlib.sha256(f"ffgeo:{ip}".encode()).hexdigest()[:32]
+    """Privacy: visitor IPs are only ever persisted as salted hashes. A secret
+    env salt makes the 32-bit IPv4 space non-enumerable (CWE-760)."""
+    salt = os.environ.get("IP_HASH_SALT", "")
+    return hashlib.sha256(f"ffgeo:{salt}:{ip}".encode()).hexdigest()[:32]
 
 
 def client_ip(request: Request) -> str:

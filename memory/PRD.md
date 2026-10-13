@@ -3272,6 +3272,22 @@ inside playHeistSound).
   single-image zoompan injection failed inside the combined graph).
 - Sponsor captions (s2b/s3/s5b) moved y=300 -> y=1560.
 - Verified frames 50.5/62/71/71.6/74.5s: captions bottom, dip clean, plate flat.
+
+## 2026-06 fork part 157: Security audit #2 — residual IP/CORS fixes
+- Follow-up audit (CONDITIONAL PASS): SEC-002 .aab removal confirmed; witness
+  stage innerHTML confirmed safe (static strings only); auth/PayPal/NoSQL clean.
+- FIXED: sponsors.py created_ip now stores hash_ip() (abuse-cap query works on
+  hash equality); stats.py pageview diagnostic log prints hashes only;
+  core.py hash_ip now salted via IP_HASH_SALT env (added to backend/.env;
+  NOTE: salt change = one-time uniqueness discontinuity, geo_cache TTL re-fills);
+  ALLOW_PREVIEW_ORIGINS now DEFAULTS FALSE (fail-safe; preview .env sets "1").
+- server.py scrub extended: sponsors.created_ip raw values (regex [.:], idempotent)
+  rewritten to hashes; runs at startup, prod self-heals on redeploy.
+- Verified: pageview log shows hashes, preview CORS preflight 200, 63 sponsor
+  tests pass, scrub idempotent.
+- DEPLOY NOTE: production secrets at next redeploy → set ALLOW_PREVIEW_ORIGINS=false
+  (or remove it) + ensure IP_HASH_SALT is set. Keystore (SEC-001) still awaiting
+  user's offline-backup confirmation before deletion.
 - Verified: live curl merch/notify + stats/pageview OK; Mongo spot-check shows
   hash-only docs, zero raw-IP docs remain.
 - SEC-001/002 (keystore + public .aab removal) still pending user's Play upload
