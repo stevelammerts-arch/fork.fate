@@ -69,27 +69,27 @@ $(txt "every daily visit" 0.5 4.6 645 52)" $enc $W/s4.mp4
 # ---- SPONSOR CHAPTER (everything sponsor-related in ONE place) ----
 # 5a) The reveal's sponsor scratch-off with flashing arrow
 ffmpeg -y -v error -ss 29.8 -t 3.2 -i $W/pre2.mp4 $sil -i /app/scripts/promo_arrow.png -filter_complex "\
-[0:v]$(txt "Sponsor deals ride along" 0.2 3.0)[t];\
+[0:v]$(txt "Sponsor deals ride along" 0.2 3.0 1560 56)[t];\
 [t][2:v]overlay=x=513:y=860:enable='between(t,0.2,3.0)*lt(mod(t,0.7),0.45)'[v]" \
  -map "[v]" -map 1:a -shortest -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -c:a aac -ar 44100 $W/s2b.mp4
 
 # 5b) Fate Points -> cashier coupon
 ffmpeg -y -v error -ss 5.9 -t 8.4 -i $W/pre3.mp4 $sil -vf "\
-$(txt "Earn points to redeem later" 0.2 3.4 300 58),\
-$(txt "at participating sponsors" 6.4 8.2 300 58)" $enc $W/s3.mp4
+$(txt "Earn points to redeem later" 0.2 3.4 1560 56),\
+$(txt "at participating sponsors" 6.4 8.2 1560 56)" $enc $W/s3.mp4
 
 # 5c) Become-a-sponsor pitch: header link -> tier dialog
 ffmpeg -y -v error -ss 3.2 -t 6.8 -i $W/pre9.mp4 $sil -vf "\
-$(txt "Own a local spot or franchise?" 0.4 3.0 300 56),\
-$(txt "Sponsor the app in two taps" 3.4 6.6 300 58)" $enc $W/s5b.mp4
+$(txt "Own a local spot or franchise?" 0.4 3.0 1560 54),\
+$(txt "Sponsor the app in two taps" 3.4 6.6 1560 56)" $enc $W/s5b.mp4
 
-# 6) Sora outro + plate fix: live footage until the reaper fades (~4.7s), then
-#    crossfade into a corrected still (plate sits flush on the table — the Sora
-#    take had it hovering at an odd angle) with a slow push-in. Original audio.
-ffmpeg -y -v error -i /app/scripts/promo_outro.mp4 -i /app/scripts/outro_fixed.png -filter_complex "\
-[0:v]scale=1080:1920:flags=lanczos,fps=30[va];\
-[1:v]zoompan=z='1+0.00045*on':x='(iw-iw/zoom)/2':y='(ih-ih/zoom)/2':d=162:s=1080x1920:fps=30[vb];\
-[va][vb]xfade=transition=fade:duration=0.6:offset=4.7[v]" \
+# 6) Sora outro + plate fix: live footage until the reaper fades, quick dip to
+#    black (kills ghost overlap of hands/table edges from a crossfade), then a
+#    corrected still (plate flush + parallel with the table) with a slow push-in.
+ffmpeg -y -v error -i /app/scripts/promo_outro.mp4 -loop 1 -framerate 30 -t 4.77 -i /app/scripts/outro_fixed.png -filter_complex "\
+[0:v]scale=1080:1920:flags=lanczos,fps=30,trim=0:4.75,setpts=PTS-STARTPTS,fade=t=out:st=4.3:d=0.45,format=yuv420p[va];\
+[1:v]zoompan=z='1+0.00045*on':x='(iw-iw/zoom)/2':y='(ih-ih/zoom)/2':d=1:s=1080x1920:fps=30,fade=t=in:st=0:d=0.45,format=yuv420p,setsar=1[vb];\
+[va][vb]concat=n=2:v=1:a=0[v]" \
  -map "[v]" -map 0:a -t 9.5 -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -c:a aac -ar 44100 $W/s6b.mp4
 
 # 7) End card 7s

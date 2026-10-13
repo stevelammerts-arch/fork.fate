@@ -3260,6 +3260,18 @@ inside playHeistSound).
 - forkfate-v6-api36.aab REMOVED from frontend/public (SEC-002) after user
   confirmed Play upload. Keystore (SEC-001) still in /app/play_signing pending
   user confirmation they saved it offline.
+
+## 2026-06 fork part 156: Promo v8 — flat plate, dip-to-black, captions moved
+- User round 2: plate still not parallel; ghost overlap (hands/table) in exit
+  crossfade; sponsor captions covered what arrows pointed to.
+- Gemini edit round 2 -> truly flat plate (shallow ellipse). outro_fixed.png
+  rebuilt (crop 711x1264 center -> 1080x1920; carries SAR 710:711 — MUST
+  setsar=1 before concat or ffmpeg dies with "Failed to inject frame").
+- s6b: live outro 0-4.75s fade-out 4.3+0.45 -> DIP TO BLACK -> still fade-in
+  0.45 + zoompan push-in (-loop 1 -framerate 30 -t 4.77 input, zoompan d=1 —
+  single-image zoompan injection failed inside the combined graph).
+- Sponsor captions (s2b/s3/s5b) moved y=300 -> y=1560.
+- Verified frames 50.5/62/71/71.6/74.5s: captions bottom, dip clean, plate flat.
 - Verified: live curl merch/notify + stats/pageview OK; Mongo spot-check shows
   hash-only docs, zero raw-IP docs remain.
 - SEC-001/002 (keystore + public .aab removal) still pending user's Play upload
