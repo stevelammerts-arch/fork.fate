@@ -3315,3 +3315,4 @@ inside playHeistSound).
 - /rituals: witnessed heists with a replay event show `heist-replay-<key>`; runInboxAction switches to the heist's realm theme, jumps home (skips picker/guided), plays it.
 - Explainer video: /app/frontend/public/promo/forkfate-where-to-first.mp4 (1080x1920, 62.4s). Pipeline: scripts/gen_modes_narration.py (OpenAI TTS tts-1-hd "fable"), scripts/record_modes.py (run with /opt/plugins-venv/bin/python3 — its playwright matches /pw-browsers), scripts/assemble_modes_explainer.sh. No music; page flips at cuts.
 - Tested: iteration_80 (100%).
+- 2026-11-28 (c): Wide 16:9 cut → /app/frontend/public/promo/forkfate-where-to-first-wide.mp4 (1920x1080, 62.4s) via scripts/assemble_modes_wide.sh (phone footage left over blurred fill, captions right, same narration). Note: ffmpeg may vanish after pod restart — reinstall with apt-get install ffmpeg.
