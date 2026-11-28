@@ -245,9 +245,8 @@ export function SeasonScene({ theme, cfg, heistEpoch = 0 }) {
       {cfg.sun && <img src={cfg.sun} alt="" className="absolute right-[24%] top-[5%] w-20 opacity-40" style={{ animation: "ffGlow 5s ease-in-out infinite" }} />}
       {cfg.santa && (
         <div
-          className="pointer-events-auto absolute left-0 top-0 z-[4] cursor-pointer sm:z-[1]"
+          className="ff-santa-fly pointer-events-auto absolute left-0 top-0 z-[4] cursor-pointer sm:z-[1]"
           data-egg="1"
-          style={{ animation: "ffSantaFly 26s ease-in-out infinite" }}
           data-testid="winter-santa"
           onPointerDown={(e) => {
             // spooked: freeze the cruise where he is, jet off with a whoosh,
@@ -263,7 +262,7 @@ export function SeasonScene({ theme, cfg, heistEpoch = 0 }) {
             const img = wrap.querySelector("img");
             if (img) img.style.animation = "ffSantaJet 1.5s cubic-bezier(0.5,0,0.85,0.4) forwards";
             setTimeout(() => {
-              wrap.style.animation = "ffSantaFly 26s ease-in-out infinite";
+              wrap.style.animation = "";
               wrap.style.transform = "";
               if (img) img.style.animation = "ffSantaBob 2.6s ease-in-out infinite";
               delete wrap.dataset.busy;

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
+import { notify } from "../lib/inbox";
 import { ShoppingBag, Fuel, Coffee, IceCream, Clock, Beer, UtensilsCrossed, Mountain, Tent } from "lucide-react";
 import BecomeSponsorDialog from "../components/BecomeSponsorDialog";
 import SponsorMarquee from "../components/SponsorMarquee";
@@ -382,10 +383,9 @@ export default function Home() {
     } catch (e) { return undefined; }
     const tm = setTimeout(() => {
       try { localStorage.setItem("ff_season_announced", mark); } catch (e) { /* ignore */ }
-      toast(t("A seasonal event is live!"), {
+      notify(t("A seasonal event is live!"), {
         description: `${s.name} (${s.start.replace("-", "/")} – ${s.end.replace("-", "/")}) — ${s.desc}`,
-        duration: 12000,
-        style: { background: "#17101B", border: `1px solid ${s.accent}`, color: s.accent },
+        accent: s.accent,
       });
     }, 6000);
     return () => clearTimeout(tm);
@@ -405,10 +405,9 @@ export default function Home() {
       if (!rc.total) return undefined;
       const tm = setTimeout(() => {
         try { localStorage.setItem("ff_recap_prompted", pkey); } catch (e) { /* ignore */ }
-        toast(`${t("Your")} ${rc.label} ${t("recap is ready!")}`, {
+        notify(`${t("Your")} ${rc.label} ${t("recap is ready!")}`, {
           description: t("See your month in fates and share the card with one tap."),
-          duration: 14000,
-          action: { label: t("View & share"), onClick: () => navigate(`/recap?period=${pkey}&share=1`) },
+          actions: [{ label: t("View & share"), kind: "nav", value: `/recap?period=${pkey}&share=1` }],
         });
       }, 9000);
       return () => clearTimeout(tm);
@@ -426,19 +425,9 @@ export default function Home() {
     } catch (e) { return undefined; }
     const tm = setTimeout(() => {
       try { localStorage.setItem("ff_backup_nudged", "1"); } catch (e) { /* ignore */ }
-      toast(t("Your trophy shelf is growing!"), {
+      notify(t("Your trophy shelf is growing!"), {
         description: t("Trophies live only on this device — save your progress once so a cache clear can't take them."),
-        duration: 14000,
-        action: {
-          label: t("Save now"),
-          onClick: () => {
-            const el = document.querySelector('[data-testid="save-progress"]');
-            if (!el) return;
-            el.scrollIntoView({ behavior: "smooth", block: "center" });
-            el.classList.add("ff-nudge-glow");
-            setTimeout(() => el.classList.remove("ff-nudge-glow"), 3400);
-          },
-        },
+        actions: [{ label: t("Save now"), kind: "scroll", value: '[data-testid="save-progress"]' }],
       });
     }, 12000);
     return () => clearTimeout(tm);
@@ -449,11 +438,10 @@ export default function Home() {
     const tm = setTimeout(() => {
       const res = claimDaily();
       if (!res) return;
-      toast.success(`+${res.awarded} ${t("Fate Points")}`, {
+      notify(`+${res.awarded} ${t("Fate Points")}`, {
         description: res.streak > 1
           ? `${res.streak}-${t("day streak! Balance:")} ${res.total}`
           : t("Come back tomorrow for a streak bonus."),
-        duration: 6000,
       });
     }, 4000);
     return () => clearTimeout(tm);
@@ -465,7 +453,7 @@ export default function Home() {
   // 7- or 30-day milestone is reached (once per streak run).
   const dealStreak = () => {
     const { count, saved } = bumpStreak();
-    if (saved) toast(t("A grace day saved your streak — fate is merciful."), { duration: 5000 });
+    if (saved) notify(t("A grace day saved your streak — fate is merciful."));
     const m = streakMilestone(count);
     if (m) {
       const colors = ["#E01E26", "#E6B23A", "#FFFFFF"];
@@ -475,10 +463,7 @@ export default function Home() {
         setTimeout(() => confetti({ particleCount: 150, spread: 110, startVelocity: 40, origin: { x: 0.5, y: 0.55 }, colors }), 400);
       } catch (e) { /* canvas unavailable */ }
       haptic(30);
-      toast.success(
-        m === 30 ? t("30-day streak! A month of fates — legendary.") : t("7-day streak! Fate favors the faithful."),
-        { duration: 6000 }
-      );
+      notify(m === 30 ? t("30-day streak! A month of fates — legendary.") : t("7-day streak! Fate favors the faithful."), { accent: "#E6B23A" });
       trackEvent("streak_milestone", { days: m });
     }
     return count;
@@ -540,13 +525,12 @@ export default function Home() {
       try {
         confetti({ particleCount: 80, spread: 75, startVelocity: 38, origin: { x: 0.5, y: 0.7 }, colors: ["#E6B23A", "#E01E26", "#FFFFFF"] });
       } catch (e) { /* canvas unavailable */ }
-      toast.success(t("BINGO! Line complete — stamp earned."), {
-        action: { label: t("View card"), onClick: () => navigate("/bingo") },
-        duration: 6000,
+      notify(t("BINGO! Line complete — stamp earned."), {
+        actions: [{ label: t("View card"), kind: "nav", value: "/bingo" }],
       });
       trackEvent("bingo_line", { stamps: b.stamps });
     } else if (b?.hit) {
-      toast(`${t("Bingo square stamped:")} ${t(b.square)}`, { duration: 3500 });
+      notify(`${t("Bingo square stamped:")} ${t(b.square)}`, { actions: [{ label: t("View card"), kind: "nav", value: "/bingo" }] });
     }
     setResult(card);
     // The pixie (and future companions) celebrate a landed fate.
@@ -563,10 +547,9 @@ export default function Home() {
       awardPoints(EARN.ritual, `Rare fate: ${surpriseReveal}`);
       if (firstTime) {
         const ritual = RITUALS.find((r) => r.key === surpriseReveal);
-        toast(t("New fate witnessed!"), {
+        notify(t("New fate witnessed!"), {
           description: `${ritual ? t(ritual.name) : ""} · +${EARN.ritual} pts`,
-          action: { label: t("Collection"), onClick: () => navigate("/rituals") },
-          duration: 6000,
+          actions: [{ label: t("Collection"), kind: "nav", value: "/rituals" }],
         });
       }
     }

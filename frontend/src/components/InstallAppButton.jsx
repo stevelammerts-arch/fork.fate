@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Download, Share, Plus, X } from "lucide-react";
 import { toast } from "sonner";
+import { notify } from "../lib/inbox";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "./ui/dialog";
 import { useLang } from "../i18n/i18n";
 import { isStandalone, isIOS, isIOSSafari } from "../lib/pwa";
@@ -21,7 +22,7 @@ export default function InstallAppButton() {
       setInstalled(true);
       setDeferred(null);
       setShowIOS(false);
-      toast.success("Fork·Fate installed — find it on your home screen!");
+      notify("Fork·Fate installed — find it on your home screen!");
     };
     window.addEventListener("beforeinstallprompt", onPrompt);
     window.addEventListener("appinstalled", onInstalled);
@@ -54,13 +55,13 @@ export default function InstallAppButton() {
       if (isStandalone() || localStorage.getItem("ff_install_nudged")) return;
       if (!deferred && !isIOS()) return; // nothing we can offer on this platform
       localStorage.setItem("ff_install_nudged", "1");
-      toast(t("Loving fate's picks? Add Fork·Fate to your home screen."), {
-        duration: 9000,
-        action: { label: t("Install"), onClick: () => install() },
+      notify(t("Loving fate's picks? Add Fork·Fate to your home screen."), {
+        actions: [{ label: t("Install"), kind: "event", value: "ff:install-request" }],
       });
     };
     window.addEventListener("ff:shuffle-success", onShuffle);
-    return () => window.removeEventListener("ff:shuffle-success", onShuffle);
+    window.addEventListener("ff:install-request", install);
+    return () => { window.removeEventListener("ff:shuffle-success", onShuffle); window.removeEventListener("ff:install-request", install); };
   }, [deferred, install, t]);
 
   if (installed) return null;

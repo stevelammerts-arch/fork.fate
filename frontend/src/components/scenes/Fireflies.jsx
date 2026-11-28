@@ -3,7 +3,7 @@
 // flicker. Tapping any firefly startles the whole swarm — they dart outward
 // in random directions, dim, then slowly drift home and resume.
 import { useMemo, useState } from "react";
-import { toast } from "sonner";
+import { notify } from "../../lib/inbox";
 import { claimFireflyScatter, EARN } from "../../lib/points";
 import { foundSecret } from "../../lib/secretTrophies";
 import { haptic } from "../../lib/pwa";
@@ -41,7 +41,7 @@ export function Fireflies() {
     foundSecret("fireflies");
     // tiny once-a-night bonus for startling the swarm
     if (claimFireflyScatter() !== null) {
-      toast.success(`+${EARN.firefly} Fate Points`, { description: "You scattered the fireflies", duration: 5000 });
+      notify(`+${EARN.firefly} Fate Points`, { description: "You scattered the fireflies" });
     }
     setScatterSeed(Date.now());
     setTimeout(() => setScatterSeed((s) => (s ? -s : 0)), 1400); // negative = homing

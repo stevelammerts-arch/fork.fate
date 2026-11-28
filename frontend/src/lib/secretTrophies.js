@@ -1,7 +1,7 @@
 // Secret trophies: the first time a player discovers each realm touch-reaction
 // they earn a one-time named trophy (+Fate Points). The Secrets page shows the
 // hunt progress; hints stay cryptic, realms stay peek-to-reveal.
-import { toast } from "sonner";
+import { notify } from "./inbox";
 import { awardPoints } from "./points";
 
 const KEY = "ff_secrets_found"; // { [id]: foundAtMs }
@@ -57,10 +57,10 @@ export function foundSecret(id) {
   // Let the tap reaction play out unobstructed first, then announce at the
   // TOP of the screen — the bottom is where most eggs live (ball, gecko…).
   setTimeout(() => {
-    toast.success(`Secret trophy: “${s.title}”`, {
+    notify(`Secret trophy: “${s.title}”`, {
       description: `+${SECRET_POINTS} Fate Points — ${n}/${SECRETS.length} hidden bonuses discovered`,
-      duration: 6000,
-      position: "top-center",
+      accent: "#E6B23A",
+      actions: [{ label: "Secrets", kind: "nav", value: "/secrets" }],
     });
   }, 1200);
   try { window.dispatchEvent(new CustomEvent("ff:secret-found", { detail: { id, n } })); } catch { /* ignore */ }

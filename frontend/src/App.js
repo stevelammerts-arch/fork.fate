@@ -26,6 +26,7 @@ import { Toaster } from "./components/ui/sonner";
 import { LangProvider } from "./i18n/i18n";
 import InstallHelper from "./components/InstallHelper";
 import ScrollToTop from "./components/ScrollToTop";
+import InboxBell from "./components/InboxBell";
 
 function App() {
   // Anonymous visitor beacon (once per browser session): feeds the Admin
@@ -42,6 +43,7 @@ function App() {
       <LangProvider>
       <BrowserRouter>
         <ScrollToTop />
+        <InboxBell />
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/c/:code" element={<SharedCrawl />} />

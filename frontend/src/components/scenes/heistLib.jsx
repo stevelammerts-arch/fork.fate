@@ -1,8 +1,7 @@
 // Shared heist plumbing: the header-medallion "summon", the startled title
 // hop, first-sighting witness toasts, and the generic grab-from-below engine.
 import { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
-import { toast } from "sonner";
+import { notify } from "../../lib/inbox";
 import { useLang } from "../../i18n/i18n";
 import { HEISTS, recordHeistSeen, readHeistsSeen } from "../../lib/rituals";
 import { awardPoints, EARN } from "../../lib/points";
@@ -69,9 +68,9 @@ export function summonToLogo(kind, done, force = false) {
 }
 
 
-/** First-time heist sightings earn a toast pointing at the Collection. */
+/** First-time heist sightings earn an inbox message pointing at the Collection. */
 
-// Witness key -> the heist's own force event: lets the toast replay a show
+// Witness key -> the heist's own force event: lets the inbox replay a show
 // the user only caught the tail of. Kinds without an event get no Replay.
 export const REPLAY_EVENTS = {
   dragon: "ff:heist", grave: "ff:heist",
@@ -98,7 +97,6 @@ export function replayHeist(key) {
 
 export function useHeistWitness(key) {
   const { t } = useLang();
-  const navigate = useNavigate();
   const ref = useRef(null);
   ref.current = (announce) => {
     releaseSpotlight(); // show's over: unlock scrolling, lift the vignette
@@ -107,13 +105,12 @@ export function useHeistWitness(key) {
     if (!first || !announce) return first;
     const heist = HEISTS.find((h) => h.key === key);
     const replayable = !!REPLAY_EVENTS[key];
-    toast(t("Heist witnessed!"), {
+    notify(t("Heist witnessed!"), {
       description: `${heist ? t(heist.name) : ""} · +${EARN.heist} pts`,
-      action: replayable
-        ? { label: t("Replay"), onClick: () => replayHeist(key) }
-        : { label: t("Collection"), onClick: () => navigate("/rituals") },
-      cancel: replayable ? { label: t("Collection"), onClick: () => navigate("/rituals") } : undefined,
-      duration: 8000,
+      actions: [
+        ...(replayable ? [{ label: t("Replay"), kind: "replay", value: key }] : []),
+        { label: t("Collection"), kind: "nav", value: "/rituals" },
+      ],
     });
     // SEAL TOAST: if that was the realm's FINAL fate, the golden seal ignites
     if (heist) {
@@ -121,11 +118,10 @@ export function useHeistWitness(key) {
       const set = HEISTS.filter((h) => h.realm === heist.realm);
       if (set.length > 1 && set.every((h) => seenAll[h.key]?.count)) {
         setTimeout(() => {
-          toast(t("Realm Seal earned!"), {
+          notify(t("Realm Seal earned!"), {
             description: `${t(heist.realm)} — ${t("every fate witnessed")}`,
-            action: { label: t("Collection"), onClick: () => navigate("/rituals") },
-            duration: 9000,
-            style: { background: "linear-gradient(135deg, #2A1F0A 0%, #4A3510 100%)", border: "1px solid #E6B23A", color: "#F3D9A0" },
+            accent: "#E6B23A",
+            actions: [{ label: t("Collection"), kind: "nav", value: "/rituals" }],
           });
         }, 1600);
       }

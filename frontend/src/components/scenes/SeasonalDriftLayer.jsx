@@ -5,7 +5,7 @@
 // mean it. First sighting records the seasonal fate (Collection page);
 // witnessable ONLY inside the season's window. `ff:season-drift` forces one.
 import { useState, useEffect, useMemo } from "react";
-import { toast } from "sonner";
+import { notify } from "../../lib/inbox";
 import { activeSeason, recordSeasonalSeen } from "../../lib/seasons";
 
 function useSeasonalDrift() {
@@ -22,10 +22,10 @@ function useSeasonalDrift() {
       timers.push(setTimeout(() => {
         const first = recordSeasonalSeen(season.fateKey);
         if (first) {
-          toast("Seasonal fate witnessed!", {
+          notify("Seasonal fate witnessed!", {
             description: `${season.fateName} — ${season.name}`,
-            duration: 8000,
-            style: { background: "#17101B", border: `1px solid ${season.accent}`, color: season.accent },
+            accent: season.accent,
+            actions: [{ label: "Collection", kind: "nav", value: "/rituals" }],
           });
         }
       }, 5000));

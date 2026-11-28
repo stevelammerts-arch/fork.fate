@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Download, Share, Plus, X, MoreVertical } from "lucide-react";
 import { useLang } from "../i18n/i18n";
+import { notify } from "../lib/inbox";
 import { isStandalone, isIOS, isIOSSafari, isAndroid } from "../lib/pwa";
 
 const SNOOZE_KEY = "ff_install_help_snooze";
@@ -40,11 +41,24 @@ export default function InstallHelper() {
   }, []);
 
   useEffect(() => {
+    const show = () => setVisible(true);
+    window.addEventListener("ff:install-help", show);
+    return () => window.removeEventListener("ff:install-help", show);
+  }, []);
+
+  useEffect(() => {
     if (isStandalone() || snoozed()) return;
     if (!isIOS() && !isAndroid()) return; // mobile only
-    const timer = setTimeout(() => setVisible(true), 8000);
+    // Quiet nudge: an inbox message instead of a banner over the screen.
+    const timer = setTimeout(() => {
+      try { localStorage.setItem(SNOOZE_KEY, String(Date.now() + SNOOZE_MS)); } catch (e) { /* ignore */ }
+      notify(t("Add Fork·Fate to your home screen"), {
+        description: t("Faster access, full-screen, works offline-ready."),
+        actions: [{ label: t("Show me how"), kind: "event", value: "ff:install-help" }],
+      });
+    }, 8000);
     return () => clearTimeout(timer);
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!visible) return null;
 
