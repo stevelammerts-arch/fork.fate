@@ -88,7 +88,7 @@ export default function InboxBell() {
       <PopoverContent align="end" sideOffset={8} className="z-[60] w-[min(92vw,360px)] border-white/10 bg-[#0E0E10]/95 p-3 text-white backdrop-blur-xl" data-testid="inbox-panel">
         <div className="mb-2 flex items-center justify-between">
           <p className="font-serif text-lg font-bold">{t("Messages")}</p>
-          {list.length > 0 && <button onClick={clearInbox} data-testid="inbox-clear" className="inline-flex items-center gap-1 text-xs text-white/50 transition-colors hover:text-white"><Trash2 className="h-3.5 w-3.5" /> {t("Clear all")}</button>}
+          {shown.length > 0 && <button onClick={() => (tab === "all" ? clearInbox() : shown.forEach((m) => removeMessage(m.id)))} data-testid="inbox-clear" className="inline-flex items-center gap-1 text-xs text-white/50 transition-colors hover:text-white"><Trash2 className="h-3.5 w-3.5" /> {tab === "all" ? t("Clear all") : `${t("Clear")} ${t(TAB_LABEL[tab])}`}</button>}
         </div>
         <InboxTabs tab={tab} setTab={setTab} list={list} t={t} />
         {shown.length === 0

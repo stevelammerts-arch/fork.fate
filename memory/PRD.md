@@ -3308,3 +3308,10 @@ inside playHeistSound).
 - Tap replies (Copied!, form errors, location set, etc.) remain sonner toasts.
 - Replay from other pages: sets `__ffSkipGuidedOnce` + `__ffRealmChosenThisLoad` and navigates home; replayHeist also clears `__ffSnowmanGraceUntil`.
 - Santa: `.ff-santa-fly` class; phones (<640px) use `ffSantaFlyM` low path (y≈36–50vh) below the sticky header. Tested iteration_79 + self-verified fixes.
+
+## 2026-11-28 (b) — Inbox tabs + chime, Collection replay gallery, "Where to first?" explainer video
+- Inbox messages carry `category` (heist/reward/news); InboxBell tabs All/Heists/Rewards/News with unread counts; Clear acts on the visible tab.
+- notify() plays a soft realm chime (pixie-chime default; barista-bell light; coin-clink fantasy/steam/tiki/summer), respects ff_muted, 1.5s throttle.
+- /rituals: witnessed heists with a replay event show `heist-replay-<key>`; runInboxAction switches to the heist's realm theme, jumps home (skips picker/guided), plays it.
+- Explainer video: /app/frontend/public/promo/forkfate-where-to-first.mp4 (1080x1920, 62.4s). Pipeline: scripts/gen_modes_narration.py (OpenAI TTS tts-1-hd "fable"), scripts/record_modes.py (run with /opt/plugins-venv/bin/python3 — its playwright matches /pw-browsers), scripts/assemble_modes_explainer.sh. No music; page flips at cuts.
+- Tested: iteration_80 (100%).

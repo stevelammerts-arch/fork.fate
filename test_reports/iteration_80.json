@@ -1,0 +1,42 @@
+{
+  "summary": "Frontend-only testing (Playwright, desktop 1920x1080) of the inbox filter tabs, unread chime, and Replay Gallery on /rituals, plus inbox regression checks. Every requested flow passed and there were no page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Inbox panel", "issues": ["'Clear all' wipes every message even when a filtered tab (e.g. News) is selected. Users may expect it to clear only the visible category. Consider 'Clear News', or keep it global but say so."]},
+      {"screen": "Home - snowman heist", "issues": ["While it plays, the snowman sprite (z-50) sits right over the top-right inbox bell (z-45) and hides it. This is brief and only cosmetic."]}
+    ]
+  },
+  "passed_tests": [
+    "Tabs All/Heists/Rewards/News filter inbox-item by category; aria-selected switches correctly",
+    "Per-tab unread counts are correct (All6/Heists1/Rewards2/News3 with seeded data). A message with no category is counted under News. Counts disappear after the messages are read",
+    "Real events get the right category: 'A seasonal event is live!' -> news, '+10 Fate Points' -> reward, 'Heist witnessed!' -> heist (snowman in winter, dragon in fantasy)",
+    "Chime plays on a new message: pixie-chime.mp3 at volume 0.3 in winter, coin-clink.mp3 at 0.35 in fantasy. Spied on HTMLMediaElement.prototype.play",
+    "Throttle works: the two notifications on load produced only one chime",
+    "No chime plays when ff_muted='1' (no media play at all)",
+    "/rituals shows heist-replay-snowman and heist-replay-dragon only for witnessed heists; with only snowman seen, only the snowman button shows",
+    "heist-replay-snowman from dark theme: ff_theme switches to winter, page goes to '/', no realm picker or guided flow, and snowman-heist plays at the top right near the header",
+    "heist-replay-dragon from winter: ff_theme switches to fantasy, page goes to '/', and dragon-heist plays on the logo",
+    "Inbox Replay works from home (dark -> winter, snowman plays) and from /rituals (goes home, fantasy, dragon plays)",
+    "The inbox Collection action goes to /rituals",
+    "Regression: bell shows '!' with a count when there are unread messages; closing the panel marks all read; remove X deletes one message; Clear all empties the list and shows inbox-empty"
+  ],
+  "test_report_links": [],
+  "action_items": [
+    "Optional: limit 'Clear all' to the active tab, or relabel it",
+    "Optional: lift the inbox bell above the snowman heist, or offset the snowman, so the bell stays visible"
+  ],
+  "critical_code_review_comments": [
+    "inbox.js chime(): uses a fresh new Audio(src) for every chime and does not preload. On mobile the first chime may lag, like the issue heistLib fixed with _audioBank. Consider reusing preloadHeistAudio/playHeistSound",
+    "InboxBell: if the active tab is empty but others have messages, users only see 'Nothing yet — fate is quiet.' Fine, though category-specific empty text would read better",
+    "Not verified: the light theme barista-bell chime (code path reviewed only) and mobile viewport"
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100%"},
+  "seed_data_creation": "Only localStorage in the test browser (ff_inbox, ff_heists_seen, ff_theme, ff_muted). No server data created.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "A realm picker shows on every reload even with the onboarding flags set. Click the realm name (e.g. 'Reaper (Original)'), then 'Solo Fates', then 'Skip intro'. Heist testids: snowman-heist and snowman-body; dragon-heist. Spy on chimes with add_init_script that patches HTMLMediaElement.prototype.play. Set ff_muted=1 for replay tests to cut down on audio noise."
+}
