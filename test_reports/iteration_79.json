@@ -1,0 +1,32 @@
+{
+  "summary": "Frontend-only test of the inbox bell that replaces event toasts, inbox Replay/Collection actions, the mobile install tip moving to the inbox, and Santa's lower flight path on phones. Tested with Playwright at 1920x1080 and on an iPhone user-agent at 390x844. Working: the bell sits top-right (desktop x1860,y22; mobile x338,y60); the quiet bell turns into a flashing red '!' with a count badge; the panel lists items with title, description and time; closing it marks all read; remove X, Clear all and the empty state work; messages stay in ff_inbox after reload; '+10 Fate Points', 'A seasonal event is live!' and 'Heist witnessed!' all land in the inbox and no sonner toast was seen; the Heist entry has Replay and Collection buttons; Collection goes to /rituals. On iPhone the install banner no longer pops up by itself, the inbox gets 'Add Fork·Fate to your home screen', and 'Show me how' opens install-helper with the iOS steps. The invalid ZIP error still shows as a toast. Santa on 390x844 stayed between y=305 and y=480 over a full loop, well below the sticky header (bottom about y=237), and a real tap on him unlocked the 'Sleigh Spooker' secret, which went to the inbox. TWO REPLAY BUGS FOUND (see below).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "InboxBell runAction / Home GuidedFlow", "issue": "Replay from another page (e.g. /rituals) does nothing. It takes you to '/', but Home mounts with showGuided=true (Home.jsx line 225), so the Solo GuidedFlow ('Skip intro') opens again. That sets window.__ffFateBusy=true (Home.jsx line 280), and replayHeist() returns false when fate is busy, so the heist never plays and the user is left looking at the guided-flow modal. Reproduced twice: busy=True and the 'Skip intro' overlay were present every 300ms for about 2s after the tap.", "selector": "[data-testid=inbox-action-replay]", "priority": "HIGH"},
+      {"component": "heistLib.replayHeist + SnowmanHeist", "issue": "Replaying the winter snowman heist within 45s of watching it does nothing. SnowmanHeist sets window.__ffSnowmanGraceUntil = now+45000 (seasonHeists.jsx line 409), and a forced start returns early while that grace is active (line 404). replayHeist only clears __ffHeistCooldownUntil and __ffHeistKindsPlayed, not this grace flag. This is the most common case (the user sees 'Heist witnessed!' and taps Replay straight away). Confirmed: tapping Replay right away (35s of grace left) showed no show; after setting __ffSnowmanGraceUntil=0, Replay on home did play it.", "selector": "[data-testid=inbox-action-replay]", "priority": "HIGH"}
+    ],
+    "integration_issues": [
+      {"flow": "Inbox Replay feedback", "issue": "When replayHeist returns false (fate is busy or there is no event), nothing tells the user. The tap just closes the panel and marks everything read.", "affected_selectors": ["[data-testid=inbox-action-replay]"]}
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "In replayHeist (heistLib.jsx), also reset window.__ffSnowmanGraceUntil = 0, or better, add a general reset for each heist's grace latch.",
+    "Make Replay from another page work. For example, set a pending flag (window.__ffPendingReplay = key) before navigate('/') and have Home run it once showGuided, the mode chooser and the realm picker are closed and __ffFateBusy is false. Or don't auto-open GuidedFlow when Home is reached through an inbox action, or have runAction retry replayHeist until it returns true (with a timeout).",
+    "Optional: when Replay can't run, show a small toast as a reply to the tap (e.g. 'Finish the current fate first')."
+  ],
+  "critical_code_review_comments": [
+    "InboxBell.runAction uses a fixed 1400ms delay after navigate('/') for replay/event/scroll. That is fragile because Home overlays (GuidedFlow) open on every mount and keep fate busy.",
+    "replayHeist clears only the global cooldown and the once-per-visit latch. Heist-specific grace flags (snowman) still block it.",
+    "Inbox actions are plain data and survive reloads; notify() limits the list to 40 entries. Fine."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "~85% (two Replay scenarios fail; everything else passes)"},
+  "seed_data_creation": "None. Only browser localStorage in the test browsers was used.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Onboarding skip: clear localStorage, set ff_theme='winter' and ff_theme_hint_seen, ff_theme_chosen, ff_guide_seen, ff_scenery_tip, ff_backup_nudged='1', reload, then click get_by_text('Winter'), get_by_text('Solo Fates'), get_by_text('Skip intro') (exact=True; the 'Solo Fates' button's accessible name is longer, so use text, not role). The heist overlay is [data-testid=snowman-heist]; the inbox entry appears about 9s after dispatching ff:snowman-heist. For mobile UA tests, create a new context with page.context.browser.new_context(user_agent=iPhone UA, is_mobile=True) and save its screenshots with type='jpeg'. The ZIP error toast is triggered with zip-input='12' plus [data-testid=spin-roulette-button]. To retest Replay: (a) tap Replay right after the first show, (b) go to /rituals with client-side nav (Collection button) and tap Replay.",
+  "rca of the issue": "Replay from another page: navigate('/') remounts Home with showGuided=true, which sets __ffFateBusy=true. replayHeist sees busy and returns false 1400ms later. Immediate snowman Replay: SnowmanHeist.start(force) returns early while __ffSnowmanGraceUntil (45s) is active, and replayHeist doesn't clear it."
+}

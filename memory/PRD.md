@@ -3301,3 +3301,10 @@ inside playHeistSound).
   (silhouette shelf, trend chart); assembly via /app/scripts/assemble_promo_v5.sh.
 - Sponsorship clips consolidated into a single section per user request.
 - Task CLOSED — user to download/review the video at /promo/forkfate-promo.mp4.
+
+## 2026-11-28 — Inbox bell replaces event pop-ups + Santa mobile path
+- New `lib/inbox.js` (`notify()`, persisted in localStorage `ff_inbox`, max 40) + `components/InboxBell.jsx` (fixed top-right; quiet bell when empty, flashing red "!" + count when unread; panel with Replay/Collection/nav/scroll/event actions, remove, clear all).
+- Moved to inbox: heist witnessed (Replay = re-run live), realm seal, seasonal fate, seasonal event live, recap ready, trophy-shelf save nudge, daily points, grace day, streak milestones, bingo line/square, new ritual fate, secret trophies, firefly points, install nudge, installed, mobile install tip (InstallHelper banner no longer auto-pops; inbox "Show me how" opens it).
+- Tap replies (Copied!, form errors, location set, etc.) remain sonner toasts.
+- Replay from other pages: sets `__ffSkipGuidedOnce` + `__ffRealmChosenThisLoad` and navigates home; replayHeist also clears `__ffSnowmanGraceUntil`.
+- Santa: `.ff-santa-fly` class; phones (<640px) use `ffSantaFlyM` low path (y≈36–50vh) below the sticky header. Tested iteration_79 + self-verified fixes.

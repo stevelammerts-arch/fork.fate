@@ -222,7 +222,7 @@ export default function Home() {
   const { favorites, isFavorite, toggleFavorite, removeFavorite } = useFavorites();
   // PWA share target: a friend shares a restaurant INTO Fork·Fate — saved to Favorites.
   useShareTarget({ t, isFavorite, toggleFavorite });
-  const [showGuided, setShowGuided] = useState(true);
+  const [showGuided, setShowGuided] = useState(() => !window.__ffSkipGuidedOnce); // inbox Replay jumps straight to the scenery
 
   // SCENERY MODE: fades every card/pill/word below the header so the realm
   // (heists, companions, sailboat…) can be admired. Session-only by design.

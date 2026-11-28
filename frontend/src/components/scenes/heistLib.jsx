@@ -90,6 +90,7 @@ export function replayHeist(key) {
   if (!ev || window.__ffFateBusy) return false;
   // Clear the one-per-visit latch + cooldown so the encore actually plays.
   window.__ffHeistCooldownUntil = 0;
+  window.__ffSnowmanGraceUntil = 0;
   if (window.__ffHeistKindsPlayed) delete window.__ffHeistKindsPlayed[key];
   window.dispatchEvent(new Event(ev));
   return true;
