@@ -106,7 +106,7 @@ export function useHeistWitness(key) {
     if (!first || !announce) return first;
     const heist = HEISTS.find((h) => h.key === key);
     const replayable = !!REPLAY_EVENTS[key];
-    notify(t("Heist witnessed!"), {
+    notify(t("Heist witnessed!"), { category: "heist",
       description: `${heist ? t(heist.name) : ""} · +${EARN.heist} pts`,
       actions: [
         ...(replayable ? [{ label: t("Replay"), kind: "replay", value: key }] : []),
@@ -119,7 +119,7 @@ export function useHeistWitness(key) {
       const set = HEISTS.filter((h) => h.realm === heist.realm);
       if (set.length > 1 && set.every((h) => seenAll[h.key]?.count)) {
         setTimeout(() => {
-          notify(t("Realm Seal earned!"), {
+          notify(t("Realm Seal earned!"), { category: "heist",
             description: `${t(heist.realm)} — ${t("every fate witnessed")}`,
             accent: "#E6B23A",
             actions: [{ label: t("Collection"), kind: "nav", value: "/rituals" }],

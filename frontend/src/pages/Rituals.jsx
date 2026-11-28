@@ -1,14 +1,16 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
-import { ArrowLeft, Lock, Layers, CircleDot, Disc3, Wand2, Terminal, KeyRound, Cog, CupSoda, Mountain, Moon, Skull, Flame, Ghost, Eye, EyeOff, Gem, Leaf, Flower2, Citrus, Coffee, Snowflake, Rocket, Grab, Bone, Stamp, ChevronRight, Volleyball, Shell, Waves, Bird, CarFront, Watch, Target, Crown, Feather, Rainbow, Utensils, Bot, Anvil, Wrench, Siren, Truck, Nut, Medal, Share2, CalendarClock, Heart, Droplets, Sparkles, Coins, Hand, Rat } from "lucide-react";
+import { ArrowLeft, Lock, Layers, CircleDot, Disc3, Wand2, Terminal, KeyRound, Cog, CupSoda, Mountain, Moon, Skull, Flame, Ghost, Eye, EyeOff, Gem, Leaf, Flower2, Citrus, Coffee, Snowflake, Rocket, Grab, Bone, Stamp, ChevronRight, Volleyball, Shell, Waves, Bird, CarFront, Watch, Target, Crown, Feather, Rainbow, Utensils, Bot, Anvil, Wrench, Siren, Truck, Nut, Medal, Share2, CalendarClock, Heart, Droplets, Sparkles, Coins, Hand, Rat, Play } from "lucide-react";
 import { RITUALS, readRitualsSeen, HEISTS, readHeistsSeen, RARITY, rarityOf } from "../lib/rituals";
 import { SEASONS, activeSeason, readSeasonalSeen } from "../lib/seasons";
 import { buildCollectionShareImage, shareImage } from "../lib/shareCards";
 import { readBingo } from "../lib/bingo";
 import { readDealDays, readStreak } from "./homeConstants";
 import { useLang } from "../i18n/i18n";
+import { runInboxAction } from "../lib/inbox";
+import { REPLAY_EVENTS } from "../components/scenes/heistLib";
 
 const ICONS = {
   scratch: Layers, "8ball": CircleDot, wheel: Disc3, wand: Wand2, hack: Terminal,
@@ -109,6 +111,8 @@ const StreakCalendar = ({ t }) => {
 
 export default function Rituals() {
   const { t } = useLang();
+  const navigate = useNavigate();
+  const replay = (h) => runInboxAction({ kind: "replay", value: h.key }, navigate, false, () => toast(t("Fate is busy — try the replay again in a moment.")));
   const seen = readRitualsSeen();
   const heistsSeen = readHeistsSeen();
   const bingo = readBingo();
@@ -467,6 +471,16 @@ export default function Rituals() {
                 <p className={`mt-1.5 font-sans text-xs leading-snug ${got ? "text-white/60" : "text-white/25 italic"}`}>
                   {got ? t(h.desc) : t(HUNT_HINTS[h.realm] || "Not yet witnessed — linger in a realm and watch its shadow move.")}
                 </p>
+                {got && REPLAY_EVENTS[h.key] && (
+                  <button
+                    onClick={() => replay(h)}
+                    data-testid={`heist-replay-${h.key}`}
+                    className="relative mt-2.5 inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-sans text-xs font-bold text-white transition-transform duration-150 hover:scale-105 active:scale-95"
+                    style={{ background: h.accent }}
+                  >
+                    <Play className="h-3 w-3 fill-current" /> {t("Replay")}
+                  </button>
+                )}
               </motion.div>
             );
           })}

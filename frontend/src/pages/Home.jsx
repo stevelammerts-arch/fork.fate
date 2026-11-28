@@ -438,7 +438,7 @@ export default function Home() {
     const tm = setTimeout(() => {
       const res = claimDaily();
       if (!res) return;
-      notify(`+${res.awarded} ${t("Fate Points")}`, {
+      notify(`+${res.awarded} ${t("Fate Points")}`, { category: "reward",
         description: res.streak > 1
           ? `${res.streak}-${t("day streak! Balance:")} ${res.total}`
           : t("Come back tomorrow for a streak bonus."),
@@ -453,7 +453,7 @@ export default function Home() {
   // 7- or 30-day milestone is reached (once per streak run).
   const dealStreak = () => {
     const { count, saved } = bumpStreak();
-    if (saved) notify(t("A grace day saved your streak — fate is merciful."));
+    if (saved) notify(t("A grace day saved your streak — fate is merciful."), { category: "reward" });
     const m = streakMilestone(count);
     if (m) {
       const colors = ["#E01E26", "#E6B23A", "#FFFFFF"];
@@ -463,7 +463,7 @@ export default function Home() {
         setTimeout(() => confetti({ particleCount: 150, spread: 110, startVelocity: 40, origin: { x: 0.5, y: 0.55 }, colors }), 400);
       } catch (e) { /* canvas unavailable */ }
       haptic(30);
-      notify(m === 30 ? t("30-day streak! A month of fates — legendary.") : t("7-day streak! Fate favors the faithful."), { accent: "#E6B23A" });
+      notify(m === 30 ? t("30-day streak! A month of fates — legendary.") : t("7-day streak! Fate favors the faithful."), { accent: "#E6B23A", category: "reward" });
       trackEvent("streak_milestone", { days: m });
     }
     return count;
@@ -525,12 +525,12 @@ export default function Home() {
       try {
         confetti({ particleCount: 80, spread: 75, startVelocity: 38, origin: { x: 0.5, y: 0.7 }, colors: ["#E6B23A", "#E01E26", "#FFFFFF"] });
       } catch (e) { /* canvas unavailable */ }
-      notify(t("BINGO! Line complete — stamp earned."), {
+      notify(t("BINGO! Line complete — stamp earned."), { category: "reward",
         actions: [{ label: t("View card"), kind: "nav", value: "/bingo" }],
       });
       trackEvent("bingo_line", { stamps: b.stamps });
     } else if (b?.hit) {
-      notify(`${t("Bingo square stamped:")} ${t(b.square)}`, { actions: [{ label: t("View card"), kind: "nav", value: "/bingo" }] });
+      notify(`${t("Bingo square stamped:")} ${t(b.square)}`, { category: "reward", actions: [{ label: t("View card"), kind: "nav", value: "/bingo" }] });
     }
     setResult(card);
     // The pixie (and future companions) celebrate a landed fate.
@@ -547,7 +547,7 @@ export default function Home() {
       awardPoints(EARN.ritual, `Rare fate: ${surpriseReveal}`);
       if (firstTime) {
         const ritual = RITUALS.find((r) => r.key === surpriseReveal);
-        notify(t("New fate witnessed!"), {
+        notify(t("New fate witnessed!"), { category: "heist",
           description: `${ritual ? t(ritual.name) : ""} · +${EARN.ritual} pts`,
           actions: [{ label: t("Collection"), kind: "nav", value: "/rituals" }],
         });

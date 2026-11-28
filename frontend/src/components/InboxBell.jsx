@@ -3,8 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { Bell, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
-import { readInbox, markAllRead, clearInbox, removeMessage } from "../lib/inbox";
-import { replayHeist } from "./scenes/heistLib";
+import { readInbox, markAllRead, clearInbox, removeMessage, runInboxAction, INBOX_TABS } from "../lib/inbox";
 import { useLang } from "../i18n/i18n";
 
 const ago = (ms) => {
@@ -24,26 +23,6 @@ function useInbox() {
     return () => { window.removeEventListener("ff:inbox", sync); window.removeEventListener("storage", sync); };
   }, []);
   return list;
-}
-
-function runAction(a, navigate, onHome) {
-  const later = (fn) => {
-    if (onHome) { setTimeout(fn, 250); return; }
-    window.__ffSkipGuidedOnce = true;
-    window.__ffRealmChosenThisLoad = true; // straight to the scenery, no realm picker
-    navigate("/");
-    setTimeout(() => { fn(); window.__ffSkipGuidedOnce = false; }, 1400);
-  };
-  if (a.kind === "nav") navigate(a.value);
-  else if (a.kind === "replay") later(() => { if (!replayHeist(a.value)) toast("Fate is busy — try the replay again in a moment."); });
-  else if (a.kind === "event") later(() => window.dispatchEvent(new Event(a.value)));
-  else if (a.kind === "scroll") later(() => {
-    const el = document.querySelector(a.value);
-    if (!el) return;
-    el.scrollIntoView({ behavior: "smooth", block: "center" });
-    el.classList.add("ff-nudge-glow");
-    setTimeout(() => el.classList.remove("ff-nudge-glow"), 3400);
-  });
 }
 
 function InboxItem({ m, onAction }) {
@@ -67,16 +46,37 @@ function InboxItem({ m, onAction }) {
   );
 }
 
+const TAB_LABEL = { all: "All", heist: "Heists", reward: "Rewards", news: "News" };
+
+function InboxTabs({ tab, setTab, list, t }) {
+  return (
+    <div className="mb-2 flex gap-1 rounded-full bg-white/5 p-1" role="tablist" data-testid="inbox-tabs">
+      {INBOX_TABS.map((k) => {
+        const n = list.filter((m) => !m.read && (k === "all" || (m.category || "news") === k)).length;
+        return (
+          <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} data-testid={`inbox-tab-${k}`}
+            className={`relative flex-1 rounded-full px-2 py-1.5 text-xs font-bold transition-colors ${tab === k ? "bg-[#E01E26] text-white" : "text-white/60 hover:text-white"}`}>
+            {t(TAB_LABEL[k])}
+            {n > 0 && <span className="ml-1 text-[10px] opacity-80">{n}</span>}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function InboxBell() {
   const { t } = useLang();
   const list = useInbox();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
+  const [tab, setTab] = useState("all");
   const unread = list.filter((m) => !m.read).length;
+  const shown = tab === "all" ? list : list.filter((m) => (m.category || "news") === tab);
   if (pathname.startsWith("/admin") || pathname.startsWith("/dev")) return null;
   const onOpenChange = (v) => { setOpen(v); if (!v && unread) markAllRead(); };
-  const onAction = (a) => { setOpen(false); markAllRead(); runAction(a, navigate, pathname === "/"); };
+  const onAction = (a) => { setOpen(false); markAllRead(); runInboxAction(a, navigate, pathname === "/", () => toast(t("Fate is busy — try the replay again in a moment."))); };
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
@@ -90,9 +90,10 @@ export default function InboxBell() {
           <p className="font-serif text-lg font-bold">{t("Messages")}</p>
           {list.length > 0 && <button onClick={clearInbox} data-testid="inbox-clear" className="inline-flex items-center gap-1 text-xs text-white/50 transition-colors hover:text-white"><Trash2 className="h-3.5 w-3.5" /> {t("Clear all")}</button>}
         </div>
-        {list.length === 0
+        <InboxTabs tab={tab} setTab={setTab} list={list} t={t} />
+        {shown.length === 0
           ? <p className="py-6 text-center text-sm text-white/50" data-testid="inbox-empty">{t("Nothing yet — fate is quiet.")}</p>
-          : <ul className="max-h-[60vh] space-y-2 overflow-y-auto pr-1">{list.map((m) => <InboxItem key={m.id} m={m} onAction={onAction} />)}</ul>}
+          : <ul className="max-h-[55vh] space-y-2 overflow-y-auto pr-1">{shown.map((m) => <InboxItem key={m.id} m={m} onAction={onAction} />)}</ul>}
       </PopoverContent>
     </Popover>
   );

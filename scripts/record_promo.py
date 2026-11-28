@@ -219,4 +219,5 @@ async def main():
             print(os.path.join(root, f))
 
 
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main())

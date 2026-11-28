@@ -57,7 +57,7 @@ export function foundSecret(id) {
   // Let the tap reaction play out unobstructed first, then announce at the
   // TOP of the screen — the bottom is where most eggs live (ball, gecko…).
   setTimeout(() => {
-    notify(`Secret trophy: “${s.title}”`, {
+    notify(`Secret trophy: “${s.title}”`, { category: "reward",
       description: `+${SECRET_POINTS} Fate Points — ${n}/${SECRETS.length} hidden bonuses discovered`,
       accent: "#E6B23A",
       actions: [{ label: "Secrets", kind: "nav", value: "/secrets" }],

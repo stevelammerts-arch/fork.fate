@@ -22,7 +22,7 @@ function useSeasonalDrift() {
       timers.push(setTimeout(() => {
         const first = recordSeasonalSeen(season.fateKey);
         if (first) {
-          notify("Seasonal fate witnessed!", {
+          notify("Seasonal fate witnessed!", { category: "heist",
             description: `${season.fateName} — ${season.name}`,
             accent: season.accent,
             actions: [{ label: "Collection", kind: "nav", value: "/rituals" }],

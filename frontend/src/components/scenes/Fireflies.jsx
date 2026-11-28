@@ -41,7 +41,7 @@ export function Fireflies() {
     foundSecret("fireflies");
     // tiny once-a-night bonus for startling the swarm
     if (claimFireflyScatter() !== null) {
-      notify(`+${EARN.firefly} Fate Points`, { description: "You scattered the fireflies" });
+      notify(`+${EARN.firefly} Fate Points`, { description: "You scattered the fireflies", category: "reward" });
     }
     setScatterSeed(Date.now());
     setTimeout(() => setScatterSeed((s) => (s ? -s : 0)), 1400); // negative = homing
