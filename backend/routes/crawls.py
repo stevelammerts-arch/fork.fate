@@ -240,7 +240,9 @@ async def update_position(code: str, payload: CrawlPositionCreate):
     return {"ok": True, "expires_in_minutes": POSITION_TTL_MINUTES}
 
 
-@router.get("/crawls/{code}/positions")
+# Rate-limited: legit crews poll every 20s (~3/min per phone, a few phones per shared Wi-Fi);
+# the cap keeps anyone from sweeping share codes to find live crew locations.
+@router.get("/crawls/{code}/positions", dependencies=[Depends(rate_limit(30))])
 async def get_positions(code: str):
     """All live crew pins + active flares for a shared crawl (TTL-fresh)."""
     await _ensure_position_indexes()

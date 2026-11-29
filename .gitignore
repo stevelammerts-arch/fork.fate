@@ -211,3 +211,11 @@ frontend/node_modules/.cache/default-development/25.pack
 # Android upload key material - NEVER commit
 play_signing/*.keystore
 play_signing/KEY-INFO.txt
+
+# Android build outputs + signing material (never commit)
+*.aab
+*.apk
+*.keystore
+*.jks
+play_signing/
+tmp/

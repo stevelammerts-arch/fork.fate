@@ -1,5 +1,6 @@
-import { motion } from "framer-motion";
-import { Dices, Users, Beer, Stamp, ArrowRight } from "lucide-react";
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Dices, Users, Beer, Stamp, ArrowRight, PlayCircle, X } from "lucide-react";
 import { useLang } from "../../i18n/i18n";
 
 const MODES = [
@@ -9,10 +10,38 @@ const MODES = [
   { id: "passports", icon: Stamp, label: "Passports", desc: "A quest stamped over weeks.", accent: "#5EE0A8" },
 ];
 
+// The 1-min explainer: tall cut on phones, wide cut on bigger screens.
+function ExplainerPlayer({ onClose }) {
+  const { t } = useLang();
+  const wide = window.matchMedia("(min-width: 640px) and (orientation: landscape)").matches;
+  return (
+    <motion.div
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+      className="fixed inset-0 z-[140] flex items-center justify-center bg-black/95 p-3"
+      data-testid="mode-explainer"
+      onClick={onClose}
+    >
+      <button type="button" onClick={onClose} aria-label={t("Close")} data-testid="mode-explainer-close"
+        className="absolute right-4 top-4 z-10 grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20">
+        <X className="h-5 w-5" />
+      </button>
+      <video
+        src={wide ? "/promo/forkfate-where-to-first-wide.mp4" : "/promo/forkfate-where-to-first.mp4"}
+        className={`${wide ? "aspect-video w-full max-w-5xl" : "h-full max-h-[92vh] w-auto"} rounded-2xl bg-black shadow-2xl`}
+        autoPlay controls playsInline
+        onEnded={onClose}
+        onClick={(e) => e.stopPropagation()}
+        data-testid="mode-explainer-video"
+      />
+    </motion.div>
+  );
+}
+
 /** Shown right after a realm is chosen: pick which table fate deals at.
  * Same dark chrome as the realm chooser so the two read as one ritual. */
 export default function ModeChooserDialog({ onPick }) {
   const { t } = useLang();
+  const [watching, setWatching] = useState(false);
   return (
     <div data-testid="mode-chooser" className="fixed inset-0 z-[130] overflow-y-auto">
       <div className="fixed inset-0 bg-black/85 backdrop-blur-md" />
@@ -53,7 +82,17 @@ export default function ModeChooserDialog({ onPick }) {
               </button>
             ))}
           </div>
+          <button
+            type="button"
+            onClick={() => setWatching(true)}
+            data-testid="mode-chooser-watch-how"
+            className="mx-auto mt-4 flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 font-sans text-sm font-semibold text-white/80 transition-[transform,background-color,color] duration-200 hover:scale-105 hover:bg-white/10 hover:text-white"
+          >
+            <PlayCircle className="h-4 w-4 text-[#E01E26]" />
+            {t("Watch how")} <span className="text-white/45">· 1 {t("min")}</span>
+          </button>
         </motion.div>
+        <AnimatePresence>{watching && <ExplainerPlayer onClose={() => setWatching(false)} />}</AnimatePresence>
       </div>
     </div>
   );

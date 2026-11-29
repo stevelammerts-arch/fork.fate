@@ -3316,3 +3316,11 @@ inside playHeistSound).
 - Explainer video: /app/frontend/public/promo/forkfate-where-to-first.mp4 (1080x1920, 62.4s). Pipeline: scripts/gen_modes_narration.py (OpenAI TTS tts-1-hd "fable"), scripts/record_modes.py (run with /opt/plugins-venv/bin/python3 — its playwright matches /pw-browsers), scripts/assemble_modes_explainer.sh. No music; page flips at cuts.
 - Tested: iteration_80 (100%).
 - 2026-11-28 (c): Wide 16:9 cut → /app/frontend/public/promo/forkfate-where-to-first-wide.mp4 (1920x1080, 62.4s) via scripts/assemble_modes_wide.sh (phone footage left over blurred fill, captions right, same narration). Note: ffmpeg may vanish after pod restart — reinstall with apt-get install ffmpeg.
+
+## 2026-11-29 — Security hardening + Watch how
+- ModeChooserDialog: "Watch how · 1 min" (mode-chooser-watch-how) opens fullscreen player (mode-explainer, tall cut on phones, wide cut on landscape ≥640px); closes on X/backdrop/end. Promo mp4s re-muxed with +faststart.
+- GET /api/crawls/{code}/positions rate-limited 30/min per IP (note: requests from GCP IPs fall back to ingress peer IP — real users bucket correctly).
+- CSRF_STRICT="1" in backend/.env (verified: cookie admin write without token → 403, with token → 200).
+- httpx/httpcore loggers set to WARNING (they logged Google API key in URLs); old backend logs truncated.
+- Deleted old builds: tmp/aab_v5 v4/v5/unsigned + extracted dirs, tmp/fork-fate-repo (424 MB old clone). Keys saved first to play_signing/archive-old-copy/ (ORIGINAL-signing.keystore + key-info, forkfate-upload.keystore, Play copy txt). Signed v6 AAB kept at play_signing/forkfate-v6-api36.aab. .gitignore: *.aab *.apk *.keystore *.jks play_signing/ tmp/.
+- Fixed stale test (feedback stores ip_hash, never raw ip). Backend suite: 458 passed.

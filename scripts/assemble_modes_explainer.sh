@@ -58,5 +58,5 @@ ffmpeg -y -v error -i $W/concat.mp4 \
 [7:a]volume=6dB,asplit=5[p1][p2][p3][p4][p5];\
 [p1]adelay=$F1|$F1[q1];[p2]adelay=$F2|$F2[q2];[p3]adelay=$F3|$F3[q3];[p4]adelay=$F4|$F4[q4];[p5]adelay=$F5|$F5[q5];\
 [8:a][n0][n1][n2][n3][n4][n5][q1][q2][q3][q4][q5]amix=inputs=12:duration=first:dropout_transition=0:normalize=0,alimiter=limit=0.95[a]" \
- -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 160k -ar 44100 /app/frontend/public/promo/forkfate-where-to-first.mp4
+ -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 160k -ar 44100 -movflags +faststart /app/frontend/public/promo/forkfate-where-to-first.mp4
 echo "FINAL:"; ffprobe -v quiet -show_entries format=duration,size -of csv=p=0 /app/frontend/public/promo/forkfate-where-to-first.mp4

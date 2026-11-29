@@ -91,9 +91,10 @@ def test_admin_list_and_delete_feedback(admin_session):
     target = next((f for f in data["feedback"] if f.get("message", "").startswith("TEST_iter49")), None)
     assert target is not None, "TEST_iter49 feedback not found in admin list"
     # Ensure expected fields
-    for k in ("id", "message", "email", "page", "created_at", "ip", "ua"):
+    for k in ("id", "message", "email", "page", "created_at", "ip_hash", "ua"):
         assert k in target, f"missing key {k} in feedback doc"
     assert "_id" not in target
+    assert "ip" not in target, "raw IP must never be stored"
     assert target["email"] == "test_iter49@example.com"
     assert target["page"] == "/"
 

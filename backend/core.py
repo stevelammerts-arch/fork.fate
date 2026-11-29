@@ -30,6 +30,9 @@ db = client[os.environ['DB_NAME']]
 logging.basicConfig(level=logging.INFO,
                     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
+# httpx logs full request URLs at INFO, which would put the Google API key (?key=...) in logs.
+logging.getLogger("httpx").setLevel(logging.WARNING)
+logging.getLogger("httpcore").setLevel(logging.WARNING)
 
 GOOGLE_API_KEY = os.environ.get('GOOGLE_API_KEY')
 JWT_SECRET = os.environ.get('JWT_SECRET')
