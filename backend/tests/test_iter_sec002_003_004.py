@@ -37,9 +37,9 @@ def crawl_code(s):
     r = s.post(f"{API}/crawls", json={
         "mode": "bars", "label": "TEST_sec2",
         "stops": [
-            {"id": "TS1", "name": "A", "cuisine": "Beer", "price": "$$"},
-            {"id": "TS2", "name": "B", "cuisine": "Wine", "price": "$$"},
-            {"id": "TS3", "name": "C", "cuisine": "Beer", "price": "$$"},
+            {"id": "TS1", "name": "A", "lat": 40.7, "lng": -74.0, "cuisine": "Beer", "price": "$$"},
+            {"id": "TS2", "name": "B", "lat": 40.7, "lng": -74.0, "cuisine": "Wine", "price": "$$"},
+            {"id": "TS3", "name": "C", "lat": 40.7, "lng": -74.0, "cuisine": "Beer", "price": "$$"},
         ],
     })
     assert r.status_code == 200, r.text
@@ -139,8 +139,8 @@ class TestSec002Idempotency:
         _clear_checkins(mongo, crawl_code)
         first = None
         for _ in range(5):
-            _post_checkin(s, crawl_code, "TS_upsert", "gps", 0)
-        docs = list(mongo.crawl_checkins.find({"code": crawl_code, "stop_id": "TS_upsert", "source": "gps"}))
+            _post_checkin(s, crawl_code, "TS1", "gps", 0)
+        docs = list(mongo.crawl_checkins.find({"code": crawl_code, "stop_id": "TS1", "source": "gps"}))
         assert len(docs) == 1, f"expected 1 doc after 5 upserts, got {len(docs)}"
         first = docs[0]
         # Repeat again and check created_at unchanged, expire_at refreshed
@@ -148,16 +148,16 @@ class TestSec002Idempotency:
         old_expire = first["expire_at"]
         import time as _t
         _t.sleep(1.1)
-        _post_checkin(s, crawl_code, "TS_upsert", "gps", 0)
-        d2 = mongo.crawl_checkins.find_one({"code": crawl_code, "stop_id": "TS_upsert", "source": "gps"})
+        _post_checkin(s, crawl_code, "TS1", "gps", 0)
+        d2 = mongo.crawl_checkins.find_one({"code": crawl_code, "stop_id": "TS1", "source": "gps"})
         assert d2["created_at"] == old_created, "created_at must not change on repost"
         assert d2["expire_at"] > old_expire, "expire_at must be refreshed on repost"
 
     def test_different_source_yields_second_doc(self, s, mongo, crawl_code):
         _clear_checkins(mongo, crawl_code)
-        _post_checkin(s, crawl_code, "TS_dual", "gps", 0)
-        _post_checkin(s, crawl_code, "TS_dual", "manual", 0)
-        docs = list(mongo.crawl_checkins.find({"code": crawl_code, "stop_id": "TS_dual"}))
+        _post_checkin(s, crawl_code, "TS2", "gps", 0)
+        _post_checkin(s, crawl_code, "TS2", "manual", 0)
+        docs = list(mongo.crawl_checkins.find({"code": crawl_code, "stop_id": "TS2"}))
         assert len(docs) == 2, f"expected gps+manual=2 docs, got {len(docs)}"
 
     def test_ttl_indexes_still_present(self, mongo):
@@ -168,8 +168,8 @@ class TestSec002Idempotency:
 
     def test_expire_at_is_bson_datetime_36h_out(self, s, mongo, crawl_code):
         _clear_checkins(mongo, crawl_code)
-        _post_checkin(s, crawl_code, "TS_ttl", "gps", 0)
-        d = mongo.crawl_checkins.find_one({"code": crawl_code, "stop_id": "TS_ttl"})
+        _post_checkin(s, crawl_code, "TS3", "gps", 0)
+        d = mongo.crawl_checkins.find_one({"code": crawl_code, "stop_id": "TS3"})
         assert isinstance(d["created_at"], str), "created_at must be ISO string"
         assert isinstance(d["expire_at"], datetime), "expire_at must be BSON datetime"
         hrs = (d["expire_at"].replace(tzinfo=timezone.utc) - datetime.now(timezone.utc)).total_seconds() / 3600
@@ -184,7 +184,7 @@ class TestSec003CORS:
         from core import origin_allowed
         assert origin_allowed("https://fork-fate.com") == True
         assert origin_allowed("https://www.fork-fate.com") == True
-        assert origin_allowed("https://fate-mobile-build.preview.emergentagent.com") == True
+        assert origin_allowed("https://fate-mobile-build.preview.emergentagent.com") == False  # sibling preview apps never trusted (P1-01)
         assert origin_allowed("https://evil.com") == False
 
     def test_origin_allowed_preview_disabled_via_subprocess(self):

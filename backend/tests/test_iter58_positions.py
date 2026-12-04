@@ -13,8 +13,8 @@ def crawl_code():
         "mode": "food",
         "label": "TEST_positions",
         "stops": [
-            {"place_id": "TEST_stop_1", "name": "Stop 1", "lat": 41.20, "lng": -96.10, "address": "1 A St"},
-            {"place_id": "TEST_stop_2", "name": "Stop 2", "lat": 41.21, "lng": -96.11, "address": "2 B St"},
+            {"id": "TEST_stop_1", "place_id": "TEST_stop_1", "name": "Stop 1", "lat": 41.20, "lng": -96.10, "address": "1 A St"},
+            {"id": "TEST_stop_2", "place_id": "TEST_stop_2", "name": "Stop 2", "lat": 41.21, "lng": -96.11, "address": "2 B St"},
         ],
     }
     r = requests.post(f"{API}/crawls", json=payload, timeout=15)

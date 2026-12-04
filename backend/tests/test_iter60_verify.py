@@ -126,15 +126,14 @@ class TestSponsorClickTracking:
                                 "active": True}, headers=auth)
         sid = r.json()["id"]
         try:
-            # public endpoint - no auth
-            r = requests.post(f"{BASE_URL}/api/track/sponsor-click", json={"sponsor_id": sid})
-            assert r.status_code == 200
-            r = requests.post(f"{BASE_URL}/api/track/sponsor-click", json={"sponsor_id": sid})
-            assert r.status_code == 200
+            # legacy undeduped route is gone (P1-03); the live route counts once per visitor
+            assert requests.post(f"{BASE_URL}/api/track/sponsor-click", json={"sponsor_id": sid}).status_code in (404, 405)
+            assert requests.post(f"{BASE_URL}/api/sponsors/{sid}/click").status_code == 200
+            assert requests.post(f"{BASE_URL}/api/sponsors/{sid}/click").status_code == 200
 
             r = requests.get(f"{BASE_URL}/api/admin/sponsors", headers=auth)
             match = [x for x in r.json() if x["id"] == sid][0]
-            assert match["clicks"] >= 2, f"clicks={match['clicks']}"
+            assert match["clicks"] == 1, f"clicks={match['clicks']}"
         finally:
             requests.delete(f"{BASE_URL}/api/admin/sponsors/{sid}", headers=auth)
 

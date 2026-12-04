@@ -12,7 +12,7 @@ from core import (db, rate_limit, require_admin, create_admin_token, client_ip, 
                   set_admin_cookie, clear_admin_cookie,
                   ADMIN_PASSWORD, SPONSOR_PRICE, SPONSOR_PRICE_ANNUAL, FALLBACK_IMG,
                   GOOGLE_SEARCH_DAILY_CAP, GOOGLE_SEARCH_ALERT_PCT, send_email)
-from models import AdminLogin, SponsorCreate, SponsorUpdate, SponsorClick, Restaurant, FeedbackCreate
+from models import AdminLogin, SponsorCreate, SponsorUpdate, Restaurant, FeedbackCreate
 from routes.sponsors import reconcile_sponsors, send_coupon_recaps
 
 router = APIRouter()
@@ -289,13 +289,6 @@ async def delete_sponsor(sponsor_id: str):
     res = await db.sponsors.delete_one({"id": sponsor_id})
     if res.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Sponsor not found")
-    return {"ok": True}
-
-
-@router.post("/track/sponsor-click", dependencies=[Depends(rate_limit(120))])
-async def track_sponsor_click(payload: SponsorClick):
-    """Public: record a click on a sponsored spot's outbound link."""
-    await db.sponsors.update_one({"id": payload.sponsor_id}, {"$inc": {"clicks": 1}})
     return {"ok": True}
 
 

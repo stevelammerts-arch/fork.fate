@@ -65,14 +65,16 @@ export default function Wall() {
         {items?.length > 0 && (
           <div className="mt-6 grid gap-4 sm:grid-cols-2" data-testid="wall-grid">
             {items.map((p) => (
-              <Link
-                key={p.code}
-                to={`/p/${p.code}`}
-                data-testid={`wall-item-${p.code}`}
+              <a
+                key={p.wall_id}
+                href={`${API}/passports/wall/${p.wall_id}/thumb`}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid={`wall-item-${p.wall_id}`}
                 className="overflow-hidden rounded-2xl border border-[#E2E4E7] bg-white transition-shadow hover:shadow-md"
               >
                 <img
-                  src={`${API}/passports/${p.code}/wall-thumb`}
+                  src={`${API}/passports/wall/${p.wall_id}/thumb`}
                   alt={`${p.holder_name || "Fate traveller"}'s passport`}
                   loading="lazy"
                   className="w-full bg-[#20140B] object-cover"
@@ -92,7 +94,7 @@ export default function Wall() {
                     {p.verified >= p.stops ? "Verified on site" : `${p.verified}/${p.stops} on site`}
                   </span>
                 </div>
-              </Link>
+              </a>
             ))}
           </div>
         )}

@@ -15,6 +15,7 @@ through the real preview URL instead.
 """
 import itertools
 import os
+import re
 import time
 
 import pytest
@@ -41,6 +42,10 @@ _RUN_SALT = int(time.time()) % 250  # unique-ish per pytest invocation so
 # back-to-back runs within one rate-limit window don't share buckets
 
 
+_PASSPORT_URL = re.compile(r"/api/passports/([A-Za-z0-9]{4,8})(?=[/?]|$)")
+_PASSPORT_KEYS: dict = {}
+
+
 @pytest.fixture(autouse=True, scope="module")
 def _isolated_rate_limit_bucket():
     """Give every test module its own client IP (TEST-NET-2 range) so the
@@ -54,11 +59,29 @@ def _isolated_rate_limit_bucket():
     os.environ["FF_TEST_CLIENT_IP"] = ip  # so tests can target their own lockout docs
     orig = requests.sessions.Session.request
 
+    def with_passport_key(method, url, kw):
+        # Passports need their owner key (PO-01); act as the device that dealt them.
+        m = _PASSPORT_URL.search(url)
+        headers = kw.get("headers") or {}
+        if m and m.group(1).upper() in _PASSPORT_KEYS and "X-Passport-Key" not in headers:
+            kw["headers"] = {**headers, "X-Passport-Key": _PASSPORT_KEYS[m.group(1).upper()]}
+        return kw
+
+    def remember_key(resp):
+        try:
+            d = resp.json()
+            if isinstance(d, dict) and d.get("owner_key") and d.get("code"):
+                _PASSPORT_KEYS[d["code"].upper()] = d["owner_key"]
+        except ValueError:
+            pass
+        return resp
+
     def patched(self, method, url, **kw):
+        kw = with_passport_key(method, url, kw)
         if not url.startswith(("http://localhost", "http://127.")):
             # Cloudflare rejects client-supplied CF-Connecting-IP (error 1000)
             # — only spoof against the local backend.
-            return orig(self, method, url, **kw)
+            return remember_key(orig(self, method, url, **kw))
         headers = kw.get("headers") or {}
         has_own = (
             "CF-Connecting-IP" in headers or "cf-connecting-ip" in headers
@@ -68,7 +91,7 @@ def _isolated_rate_limit_bucket():
         if not has_own:
             headers["CF-Connecting-IP"] = ip
             kw["headers"] = headers
-        return orig(self, method, url, **kw)
+        return remember_key(orig(self, method, url, **kw))
 
     requests.sessions.Session.request = patched
     yield

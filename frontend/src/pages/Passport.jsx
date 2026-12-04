@@ -3,7 +3,7 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import axios from "axios";
 import { toast } from "sonner";
 import { MapPin, Check, Share2, Stamp, LocateFixed, ArrowLeft, Trophy, Undo2, ExternalLink, Trash2, Camera, Download, Globe2 } from "lucide-react";
-import { rememberPassport, forgetPassport } from "../lib/passports";
+import { rememberPassport, forgetPassport, keyParam } from "../lib/passports";
 import { fileToResizedDataUrl, buildAwardImage, blobToThumbDataUrl } from "../lib/passportAward";
 import InkStampThumb from "../components/InkStampThumb";
 import PassportBookReveal from "../components/PassportBookReveal";
@@ -93,6 +93,41 @@ function StepGuide({ steps }) {
   );
 }
 
+// Someone else's passport (shared link): progress only, no stamping or private photos.
+function PassportViewOnly({ data }) {
+  const stamped = new Set((data.stamps || []).map((s) => s.stop_id));
+  return (
+    <div className="min-h-screen bg-[#F7F8F9] pb-16" data-testid="passport-view-only">
+      <div className="mx-auto w-full max-w-2xl px-5 pt-6">
+        <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-bold text-[#6B7075] hover:text-[#0E0E0E]">
+          <ArrowLeft className="h-4 w-4" /> Fork·Fate
+        </Link>
+        <div className="mt-5 rounded-3xl border border-[#E2E4E7] bg-white/70 p-6 shadow-xl shadow-black/5">
+          <p className="font-sans text-xs font-bold uppercase tracking-[0.2em] text-[#E01E26]">Fate Passport · view only</p>
+          <h1 className="mt-1 font-serif text-3xl font-bold text-[#0E0E0E]" data-testid="passport-title">
+            {data.holder_name ? `${data.holder_name}'s ` : ""}{data.label || MODE_LABELS[data.mode] || "Fate Passport"}
+          </h1>
+          <p className="mt-1 font-sans text-sm text-[#6B7075]" data-testid="passport-progress">{data.stamped}/{data.total} stops stamped</p>
+          <ul className="mt-4 space-y-2">
+            {(data.stops || []).map((s) => (
+              <li key={s.id} className="flex items-center gap-2 font-sans text-sm text-[#0E0E0E]">
+                <span className={`grid h-5 w-5 place-items-center rounded-full ${stamped.has(s.id) ? "bg-[#E01E26] text-white" : "border border-[#C9CCD1]"}`}>
+                  {stamped.has(s.id) && <Check className="h-3 w-3" />}
+                </span>
+                {s.name}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-5 font-sans text-xs text-[#6B7075]">Only the phone that dealt this passport can stamp it.</p>
+          <Link to="/" data-testid="passport-deal-own" className="mt-3 inline-flex rounded-full bg-[#E01E26] px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#FF2E38]">
+            Deal your own passport
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Passport() {
   const { code } = useParams();
   const navigate = useNavigate();
@@ -106,8 +141,8 @@ export default function Passport() {
   const [bookOpen, setBookOpen] = useState(false);
   const [award, setAward] = useState(null);
 
-  const photoUrl = (stopId) => `${API}/passports/${code}/photo/${encodeURIComponent(stopId)}?v=${data?.stamped ?? 0}`;
-  const holderPhotoUrl = () => `${API}/passports/${code}/holder-photo?v=${holderVersion}`;
+  const photoUrl = (stopId) => `${API}/passports/${code}/photo/${encodeURIComponent(stopId)}?v=${data?.stamped ?? 0}${keyParam(code)}`;
+  const holderPhotoUrl = () => `${API}/passports/${code}/holder-photo?v=${holderVersion}${keyParam(code)}`;
 
   // The ID page: your own passport photo and the name printed on the award.
   const saveHolder = async (fields) => {
@@ -258,7 +293,7 @@ export default function Passport() {
     try {
       const { data: d } = await axios.get(`${API}/passports/${code}`);
       setData(d);
-      rememberPassport({ code: d.code, label: d.label, mode: d.mode, total: d.total });
+      if (d.owner) rememberPassport({ code: d.code, label: d.label, mode: d.mode, total: d.total });
     } catch {
       setError("This passport link is invalid or was never created.");
     }
@@ -380,6 +415,8 @@ export default function Passport() {
       </div>
     );
   }
+
+  if (!data.owner) return <PassportViewOnly data={data} />;
 
   const pct = data.total ? Math.round((data.stamped / data.total) * 100) : 0;
   const done = data.stamped >= data.total && data.total > 0;

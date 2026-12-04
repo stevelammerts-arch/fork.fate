@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from fastapi import FastAPI, APIRouter
 from starlette.middleware.cors import CORSMiddleware
 
-from core import client, logger, ALLOWED_ORIGIN_REGEX
+from core import client, logger, ALLOWED_ORIGIN_REGEX, REQUEST_IP, client_ip
 from seed_data import seed_db
 from routes import restaurants, stats, crawls, places, sponsors, admin, passkey, merch, passports, weather, share, duels
 from routes.sponsors import reconcile_sponsors
@@ -31,6 +31,7 @@ app.include_router(api_router)
 
 @app.middleware("http")
 async def security_headers(request, call_next):
+    REQUEST_IP.set(client_ip(request))  # per-visitor Google budget (core._google_reserve)
     resp = await call_next(request)
     resp.headers["X-Content-Type-Options"] = "nosniff"
     resp.headers["X-Frame-Options"] = "DENY"

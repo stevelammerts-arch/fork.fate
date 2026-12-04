@@ -15,12 +15,8 @@ const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 const trackSponsorClick = (r) => {
   if (!r.sponsored || !r.id) return;
   try {
-    fetch(`${API}/track/sponsor-click`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ sponsor_id: r.id }),
-      keepalive: true,
-    });
+    // Deduped per visitor + active-sponsor-only on the server.
+    fetch(`${API}/sponsors/${encodeURIComponent(r.id)}/click`, { method: "POST", keepalive: true });
   } catch (e) {
     console.debug("sponsor click track failed:", e);
   }

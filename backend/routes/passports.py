@@ -5,10 +5,12 @@ breweries) collected over days or weeks. Stamps live inside the passport doc so
 they persist — unlike crawl check-ins, which are ephemeral breadcrumbs.
 """
 import base64
+import hashlib
+import hmac
 import secrets
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 
 from core import db, haversine_miles, rate_limit
 from models import PassportCreate, PassportHolder, PassportPhoto, PassportStamp
@@ -31,7 +33,30 @@ def _gen_code(n: int = 6) -> str:
     return "".join(secrets.choice(PASSPORT_CODE_ALPHABET) for _ in range(n))
 
 
-def _public(doc: dict) -> dict:
+# Ownership (PO-01): the 6-char code is a public, shareable id. Writes and private
+# photos need the secret owner key issued at creation (stored only as a hash);
+# the wall links by a separate read-only wall_id so it never leaks the code.
+KEY_HEADER = "X-Passport-Key"
+
+
+def _key_hash(key: str) -> str:
+    return hashlib.sha256(key.encode()).hexdigest()
+
+
+def _is_owner(doc: dict, request: Request) -> bool:
+    key = request.headers.get(KEY_HEADER) or request.query_params.get("k") or ""
+    h = doc.get("owner_hash")
+    return bool(key and h and hmac.compare_digest(_key_hash(key), h))
+
+
+async def _owned(code: str, request: Request) -> dict:
+    doc = await _get_or_404(code)
+    if not _is_owner(doc, request):
+        raise HTTPException(status_code=403, detail="Only this passport's owner can change it")
+    return doc
+
+
+def _public(doc: dict, owner: bool = False) -> dict:
     stops = doc.get("stops", [])
     # Photos are heavy — the list only advertises which stops have one; the bytes
     # come from /passports/{code}/photo/{stop_id}.
@@ -54,6 +79,9 @@ def _public(doc: dict) -> dict:
         "holder_name": doc.get("holder_name", ""),
         "has_holder_photo": bool(doc.get("holder_photo")),
         "published_at": doc.get("published_at"),
+        "owner": owner,
+        # Pre-ownership passports that were never on the wall can be claimed once.
+        "claimable": not doc.get("owner_hash") and not doc.get("published_at"),
     }
 
 
@@ -73,8 +101,11 @@ async def create_passport(payload: PassportCreate):
         "completed_at": None,
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
+    key = secrets.token_urlsafe(24)
+    doc["owner_hash"] = _key_hash(key)
+    doc["wall_id"] = secrets.token_urlsafe(9)
     await db.passports.insert_one(doc)
-    return {"code": code}
+    return {"code": code, "owner_key": key}
 
 
 async def _get_or_404(code: str) -> dict:
@@ -96,10 +127,15 @@ async def passport_wall(limit: int = 40):
         .sort("published_at", -1)
         .limit(limit)
     )
+    docs = [d async for d in cursor]
+    for d in docs:  # legacy posts get their read-only id on first listing
+        if not d.get("wall_id"):
+            d["wall_id"] = secrets.token_urlsafe(9)
+            await db.passports.update_one({"code": d["code"]}, {"$set": {"wall_id": d["wall_id"]}})
     return {
         "items": [
             {
-                "code": d["code"],
+                "wall_id": d["wall_id"],
                 "mode": d.get("mode", "explore"),
                 "label": d.get("label", ""),
                 "holder_name": d.get("holder_name", ""),
@@ -108,19 +144,45 @@ async def passport_wall(limit: int = 40):
                 "completed_at": d.get("completed_at"),
                 "published_at": d.get("published_at"),
             }
-            async for d in cursor
+            for d in docs
         ]
     }
 
 
+@router.get("/passports/wall/{wall_id}/thumb")
+async def get_wall_thumb(wall_id: str):
+    doc = await db.passports.find_one({"wall_id": wall_id[:20], "published_at": {"$ne": None}}, {"_id": 0, "wall_thumb": 1})
+    if not doc or not doc.get("wall_thumb"):
+        raise HTTPException(status_code=404, detail="Not on the wall")
+    return _image_response(doc["wall_thumb"])
+
+
 @router.get("/passports/{code}")
-async def get_passport(code: str):
-    return _public(await _get_or_404(code))
+async def get_passport(code: str, request: Request):
+    doc = await _get_or_404(code)
+    return _public(doc, owner=_is_owner(doc, request))
+
+
+@router.post("/passports/{code}/claim", dependencies=[Depends(rate_limit(10))])
+async def claim_passport(code: str):
+    """One-time owner key for passports made before ownership keys existed.
+    Never for ones posted to the wall — their code was public."""
+    doc = await _get_or_404(code)
+    if doc.get("owner_hash") or doc.get("published_at"):
+        raise HTTPException(status_code=403, detail="This passport can't be claimed")
+    key = secrets.token_urlsafe(24)
+    res = await db.passports.update_one(
+        {"code": doc["code"], "owner_hash": {"$exists": False}, "published_at": {"$in": [None]}},
+        {"$set": {"owner_hash": _key_hash(key), "wall_id": secrets.token_urlsafe(9)}},
+    )
+    if res.modified_count != 1:
+        raise HTTPException(status_code=403, detail="This passport can't be claimed")
+    return {"code": doc["code"], "owner_key": key}
 
 
 @router.post("/passports/{code}/stamp", dependencies=[Depends(rate_limit(60))])
-async def stamp_passport(code: str, payload: PassportStamp):
-    doc = await _get_or_404(code)
+async def stamp_passport(code: str, payload: PassportStamp, request: Request):
+    doc = await _owned(code, request)
     stop = next((s for s in doc.get("stops", []) if s.get("id") == payload.stop_id), None)
     if not stop:
         raise HTTPException(status_code=404, detail="That stop isn't on this passport")
@@ -191,20 +253,20 @@ async def stamp_passport(code: str, payload: PassportStamp):
     if len(doc.get("stamps", [])) + 1 >= len(doc.get("stops", [])):
         update["$set"] = {"completed_at": now}
     await db.passports.update_one({"code": doc["code"]}, update)
-    return {**_public(await _get_or_404(doc["code"])), "just_stamped": stamp, "note": note}
+    return {**_public(await _get_or_404(doc["code"]), owner=True), "just_stamped": stamp, "note": note}
 
 
 @router.post("/passports/{code}/photo/{stop_id}", dependencies=[Depends(rate_limit(40))])
-async def add_stop_photo(code: str, stop_id: str, payload: PassportPhoto):
+async def add_stop_photo(code: str, stop_id: str, payload: PassportPhoto, request: Request):
     """Attach (or replace) the selfie for a stop that's already stamped."""
-    doc = await _get_or_404(code)
+    doc = await _owned(code, request)
     if not any(s.get("stop_id") == stop_id for s in doc.get("stamps", [])):
         raise HTTPException(status_code=409, detail="Stamp the stop first, then add your photo")
     await db.passports.update_one(
         {"code": doc["code"], "stamps.stop_id": stop_id},
         {"$set": {"stamps.$.photo": payload.photo}},
     )
-    return _public(await _get_or_404(doc["code"]))
+    return _public(await _get_or_404(doc["code"]), owner=True)
 
 
 def _image_response(data_url: str) -> Response:
@@ -218,8 +280,8 @@ def _image_response(data_url: str) -> Response:
 
 
 @router.get("/passports/{code}/photo/{stop_id}")
-async def get_stop_photo(code: str, stop_id: str):
-    doc = await _get_or_404(code)
+async def get_stop_photo(code: str, stop_id: str, request: Request):
+    doc = await _owned(code, request)
     stamp = next((s for s in doc.get("stamps", []) if s.get("stop_id") == stop_id), None)
     if not stamp or not stamp.get("photo"):
         raise HTTPException(status_code=404, detail="No photo for that stop")
@@ -227,28 +289,28 @@ async def get_stop_photo(code: str, stop_id: str):
 
 
 @router.post("/passports/{code}/holder", dependencies=[Depends(rate_limit(40))])
-async def set_holder(code: str, payload: PassportHolder):
+async def set_holder(code: str, payload: PassportHolder, request: Request):
     """The ID page — the traveller's own portrait and name, printed on the award."""
-    doc = await _get_or_404(code)
+    doc = await _owned(code, request)
     fields = {"holder_name": payload.name.strip()}
     if payload.photo:
         fields["holder_photo"] = payload.photo
     await db.passports.update_one({"code": doc["code"]}, {"$set": fields})
-    return _public(await _get_or_404(doc["code"]))
+    return _public(await _get_or_404(doc["code"]), owner=True)
 
 
 @router.get("/passports/{code}/holder-photo")
-async def get_holder_photo(code: str):
-    doc = await _get_or_404(code)
+async def get_holder_photo(code: str, request: Request):
+    doc = await _owned(code, request)
     if not doc.get("holder_photo"):
         raise HTTPException(status_code=404, detail="No passport photo yet")
     return _image_response(doc["holder_photo"])
 
 
 @router.post("/passports/{code}/publish", dependencies=[Depends(rate_limit(20))])
-async def publish_passport(code: str, payload: PassportPhoto):
+async def publish_passport(code: str, payload: PassportPhoto, request: Request):
     """Post a finished passport to the public wall (the award thumbnail travels with it)."""
-    doc = await _get_or_404(code)
+    doc = await _owned(code, request)
     if not doc.get("completed_at"):
         raise HTTPException(status_code=409, detail="Finish every stop before posting to the wall")
     if not _public(doc)["fully_verified"]:
@@ -260,38 +322,30 @@ async def publish_passport(code: str, payload: PassportPhoto):
         {"code": doc["code"]},
         {"$set": {"wall_thumb": payload.photo, "published_at": datetime.now(timezone.utc).isoformat()}},
     )
-    return _public(await _get_or_404(doc["code"]))
+    return _public(await _get_or_404(doc["code"]), owner=True)
 
 
 @router.delete("/passports/{code}/publish", dependencies=[Depends(rate_limit(20))])
-async def unpublish_passport(code: str):
-    doc = await _get_or_404(code)
+async def unpublish_passport(code: str, request: Request):
+    doc = await _owned(code, request)
     await db.passports.update_one({"code": doc["code"]}, {"$set": {"published_at": None}, "$unset": {"wall_thumb": ""}})
-    return _public(await _get_or_404(doc["code"]))
-
-
-@router.get("/passports/{code}/wall-thumb")
-async def get_wall_thumb(code: str):
-    doc = await _get_or_404(code)
-    if not doc.get("wall_thumb") or not doc.get("published_at"):
-        raise HTTPException(status_code=404, detail="Not on the wall")
-    return _image_response(doc["wall_thumb"])
+    return _public(await _get_or_404(doc["code"]), owner=True)
 
 
 @router.delete("/passports/{code}", dependencies=[Depends(rate_limit(30))])
-async def delete_passport(code: str):
+async def delete_passport(code: str, request: Request):
     """Users own their passports — a code holder can delete the whole quest."""
-    doc = await _get_or_404(code)
+    doc = await _owned(code, request)
     await db.passports.delete_one({"code": doc["code"]})
     return {"deleted": doc["code"]}
 
 
 @router.delete("/passports/{code}/stamp/{stop_id}", dependencies=[Depends(rate_limit(60))])
-async def unstamp_passport(code: str, stop_id: str):
+async def unstamp_passport(code: str, stop_id: str, request: Request):
     """Undo a mis-tapped stamp (and re-open a passport that was marked complete)."""
-    doc = await _get_or_404(code)
+    doc = await _owned(code, request)
     await db.passports.update_one(
         {"code": doc["code"]},
         {"$pull": {"stamps": {"stop_id": stop_id}}, "$set": {"completed_at": None}},
     )
-    return _public(await _get_or_404(doc["code"]))
+    return _public(await _get_or_404(doc["code"]), owner=True)

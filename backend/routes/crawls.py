@@ -5,7 +5,7 @@ from fastapi import APIRouter, HTTPException, Depends
 
 from typing import Optional
 
-from core import db, logger, rate_limit
+from core import db, logger, rate_limit, haversine_miles
 from models import CrawlCreate, CrawlCompletionCreate, CrawlCheckinCreate, CrawlPositionCreate
 
 router = APIRouter()
@@ -34,6 +34,10 @@ async def _ensure_checkin_indexes():
     except Exception as e:
         logger.warning(f"crawl_checkins index setup failed: {e}")
     _checkin_index_ready = True
+
+
+# Client counts "arrived" at ~95 m; allow GPS drift on top of that.
+GPS_CHECKIN_RADIUS_MI = 0.15
 
 
 def _gen_crawl_code(n: int = 8) -> str:
@@ -110,6 +114,10 @@ async def complete_crawl(payload: CrawlCompletionCreate):
     # every stop? 3. Is the implied pace physically possible?
     verified = bool(payload.verified)
     if verified:
+        crawl = await db.crawls.find_one({"code": (payload.code or "").strip().upper()[:12]}, {"_id": 0, "stops": 1})
+        if not crawl or payload.stops > len(crawl.get("stops") or []):
+            verified = False
+    if verified:
         gps_stops = await _gps_checkin_count(payload.code)
         if gps_stops < payload.stops:
             logger.info(
@@ -177,6 +185,19 @@ async def record_checkin(code: str, payload: CrawlCheckinCreate):
     await _ensure_checkin_indexes()
     now = datetime.now(timezone.utc)
     clean_code = (code or "").strip().upper()[:12]
+    # Bind every check-in to a real saved crawl + one of its stops; a GPS arrival must
+    # also be physically at that stop, so made-up codes/coords can't buy a rank.
+    crawl = await db.crawls.find_one({"code": clean_code}, {"_id": 0, "stops": 1})
+    if not crawl:
+        raise HTTPException(status_code=404, detail="Crawl not found")
+    stop = next((st for st in crawl.get("stops") or [] if str(st.get("id", "")) == payload.stop_id and payload.stop_id), None)
+    if not stop:
+        raise HTTPException(status_code=400, detail="That stop isn't on this crawl")
+    if payload.source == "gps":
+        if payload.lat is None or payload.lng is None or stop.get("lat") is None or stop.get("lng") is None:
+            raise HTTPException(status_code=400, detail="A GPS check-in needs coordinates")
+        if haversine_miles(payload.lat, payload.lng, stop["lat"], stop["lng"]) > GPS_CHECKIN_RADIUS_MI:
+            raise HTTPException(status_code=409, detail="You're not at this stop yet")
     await db.crawl_checkins.update_one(
         {"code": clean_code, "stop_id": payload.stop_id, "source": payload.source},
         {

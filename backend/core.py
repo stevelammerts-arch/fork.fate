@@ -16,6 +16,7 @@ import jwt
 import httpx
 import logging
 from collections import defaultdict, deque
+from contextvars import ContextVar
 from pathlib import Path
 from urllib.parse import quote_plus, urlparse
 from datetime import datetime, timezone, timedelta
@@ -72,20 +73,20 @@ for _c in os.environ.get("TRUST_PROXY_CIDRS", "").split(","):
         _TRUST_PROXY_CIDRS.append(ipaddress.ip_network(_c, strict=False))
     except ValueError:
         logging.getLogger(__name__).warning(f"ignoring invalid TRUST_PROXY_CIDRS entry: {_c}")
-# Origins allowed for CORS + WebAuthn. Production is always fork-fate.com; the
-# Emergent preview subdomains are shared tenancy, so trusting them alongside
-# `allow_credentials=True` is only acceptable in preview. Set
-# ALLOW_PREVIEW_ORIGINS=false in the production secrets to drop the wildcard.
-_PROD_ORIGIN_REGEX = r"https://([a-z0-9-]+\.)*fork-fate\.com$"
-_PREVIEW_ORIGIN_REGEX = r"https://[a-z0-9-]+\.preview\.emergentagent\.com$"
-# Emergent's own deployment host (used when the custom domain isn't in play yet,
-# e.g. during a fresh deploy before DNS cutover, or when hitting the raw URL directly).
-_EMERGENT_HOST_REGEX = r"https://[a-z0-9-]+\.emergent\.host$"
+# Origins allowed for CORS + WebAuthn: ONLY this app's exact hostnames. Wildcards
+# over *.emergent.host / *.preview.emergentagent.com would trust sibling apps on the
+# shared platform with credentialed requests, so each host is pinned exactly.
+_APP_SLUG = "web-fate-launch"
+_EXACT_ORIGINS = [
+    "https://fork-fate.com",
+    "https://www.fork-fate.com",
+    f"https://{_APP_SLUG}.emergent.host",
+]
+# Our own preview host is opt-in (preview env only); production leaves it off.
 ALLOW_PREVIEW_ORIGINS = os.environ.get("ALLOW_PREVIEW_ORIGINS", "false").strip().lower() not in ("0", "false", "no")
-ALLOWED_ORIGIN_REGEX = (
-    f"{_PROD_ORIGIN_REGEX}|{_EMERGENT_HOST_REGEX}|{_PREVIEW_ORIGIN_REGEX}" if ALLOW_PREVIEW_ORIGINS
-    else f"{_PROD_ORIGIN_REGEX}|{_EMERGENT_HOST_REGEX}"
-)
+if ALLOW_PREVIEW_ORIGINS:
+    _EXACT_ORIGINS.append(f"https://{_APP_SLUG}.preview.emergentagent.com")
+ALLOWED_ORIGIN_REGEX = "^(" + "|".join(re.escape(o) for o in _EXACT_ORIGINS) + ")$"
 _ORIGIN_RE = re.compile(ALLOWED_ORIGIN_REGEX, re.I)
 FALLBACK_IMG = "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?crop=entropy&cs=srgb&fm=jpg&q=85"
 
@@ -548,6 +549,12 @@ _PHOTO_CACHE_MAX_BYTES = 400_000  # don't cache unusually large images
 
 # Hard daily ceiling on billed Google search/geocode calls (abuse safety net).
 GOOGLE_SEARCH_DAILY_CAP = int(os.environ.get("GOOGLE_SEARCH_DAILY_CAP", "300"))
+# Per-visitor daily share of billed calls, so one client can't drain the shared cap.
+GOOGLE_PER_IP_DAILY_CAP = int(os.environ.get("GOOGLE_PER_IP_DAILY_CAP", "40"))
+# Slice of the global cap held back for Nearby Help (essentials: ER, pharmacy...).
+GOOGLE_HELP_RESERVE_PCT = int(os.environ.get("GOOGLE_HELP_RESERVE_PCT", "15"))
+# Set per request by the server middleware; read by _google_reserve.
+REQUEST_IP: ContextVar[str | None] = ContextVar("REQUEST_IP", default=None)
 # Fire a one-time alert per day once usage crosses this fraction of the cap.
 GOOGLE_SEARCH_ALERT_PCT = int(os.environ.get("GOOGLE_SEARCH_ALERT_PCT", "90"))
 # Email alert delivery (Resend). Left unset -> alert is logged only, no email sent.
@@ -612,12 +619,42 @@ async def send_email(subject: str, html: str, to: str = None, attachments: list 
         return False
 
 
-async def _google_reserve() -> bool:
+_IP_BUDGET_INDEXED = False
+
+
+async def _ip_reserve(today: str) -> str | None:
+    """Per-visitor daily budget. Returns the hashed key reserved ("" = no IP context),
+    or None when this visitor's share is used up."""
+    global _IP_BUDGET_INDEXED
+    ip = REQUEST_IP.get()
+    if not ip:
+        return ""
+    if not _IP_BUDGET_INDEXED:
+        await db.google_ip_budget.create_index("expire_at", expireAfterSeconds=0)
+        await db.google_ip_budget.create_index([("ip_hash", 1), ("date", 1)], unique=True)
+        _IP_BUDGET_INDEXED = True
+    h = hash_ip(ip)
+    doc = await db.google_ip_budget.find_one_and_update(
+        {"ip_hash": h, "date": today},
+        {"$inc": {"calls": 1}, "$setOnInsert": {"expire_at": datetime.now(timezone.utc) + timedelta(days=2)}},
+        upsert=True, return_document=ReturnDocument.AFTER,
+    )
+    if int(doc.get("calls", 0)) > GOOGLE_PER_IP_DAILY_CAP:
+        await db.google_ip_budget.update_one({"ip_hash": h, "date": today}, {"$inc": {"calls": -1}})
+        return None
+    return h
+
+
+async def _google_reserve(pool: str = "search") -> bool:
     """Atomically reserve one billed Google call against today's cap (Mongo-backed so it
     survives restarts and is shared across replicas). Increment-FIRST so concurrent
     requests can't all pass a stale check-then-increment; if the reservation lands over
-    the ceiling we roll the counter back and reject."""
+    the ceiling we roll the counter back and reject. Each visitor also has a daily
+    share, and pool="help" (Nearby Help) may use the slice held back from searches."""
     today = datetime.now(timezone.utc).date().isoformat()
+    ip_key = await _ip_reserve(today)
+    if ip_key is None:
+        return False
     doc = await db.config.find_one_and_update(
         {"key": "google_budget", "date": today},
         {"$inc": {"searches": 1}},
@@ -625,11 +662,14 @@ async def _google_reserve() -> bool:
         return_document=ReturnDocument.AFTER,
     )
     used = int(doc.get("searches", 0))
-    if used > GOOGLE_SEARCH_DAILY_CAP:
+    limit = GOOGLE_SEARCH_DAILY_CAP if pool == "help" else GOOGLE_SEARCH_DAILY_CAP * (100 - GOOGLE_HELP_RESERVE_PCT) // 100
+    if used > limit:
         await db.config.update_one(
             {"key": "google_budget", "date": today},
             {"$inc": {"searches": -1}},
         )
+        if ip_key:
+            await db.google_ip_budget.update_one({"ip_hash": ip_key, "date": today}, {"$inc": {"calls": -1}})
         return False
     # One-time-per-day warning once usage crosses the alert threshold.
     threshold = max(1, (GOOGLE_SEARCH_DAILY_CAP * GOOGLE_SEARCH_ALERT_PCT) // 100)

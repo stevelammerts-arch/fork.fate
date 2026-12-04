@@ -553,6 +553,11 @@ def _essential_row(p: dict, lat: float, lng: float) -> dict:
     }
 
 
+# ER / pharmacy / police locations barely change; cache per ~1 km cell for 12h.
+_ESSENTIALS_CACHE: dict = {}
+_ESSENTIALS_TTL = 12 * 3600
+
+
 @router.get("/places/essentials", dependencies=[Depends(rate_limit(20))])
 async def places_essentials(lat: float | None = None, lng: float | None = None,
                              zip: str | None = None, categories: str = "",
@@ -581,7 +586,11 @@ async def places_essentials(lat: float | None = None, lng: float | None = None,
     field_mask = "places.displayName,places.formattedAddress,places.location,places.rating,places.userRatingCount,places.currentOpeningHours.openNow,places.internationalPhoneNumber,places.websiteUri"
 
     async def one_category(cat: str):
-        if not await _google_reserve():
+        ck = (cat, round(lat, 2), round(lng, 2), radius_m)
+        hit = _ESSENTIALS_CACHE.get(ck)
+        if hit and time.time() - hit[0] < _ESSENTIALS_TTL:
+            return cat, hit[1]
+        if not await _google_reserve("help"):
             return cat, []
         async with httpx.AsyncClient(timeout=20) as http:
             r = await http.post(
@@ -604,7 +613,11 @@ async def places_essentials(lat: float | None = None, lng: float | None = None,
             if "error" in pd:
                 logger.warning(f"Essentials {cat} error: {str(pd['error'])[:200]}")
                 return cat, []
-            return cat, [_essential_row(p, lat, lng) for p in (pd.get("places") or [])[:3]]
+            rows = [_essential_row(p, lat, lng) for p in (pd.get("places") or [])[:3]]
+            if len(_ESSENTIALS_CACHE) > 1000:
+                _ESSENTIALS_CACHE.clear()
+            _ESSENTIALS_CACHE[ck] = (time.time(), rows)
+            return cat, rows
 
     results = await asyncio.gather(*[one_category(c) for c in wanted])
     return {"lat": lat, "lng": lng, "categories": dict(results)}

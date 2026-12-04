@@ -96,8 +96,8 @@ class TestCrawls:
             "mode": "bars",
             "label": "TEST_crawl",
             "stops": [
-                {"id": "s1", "name": "A", "cuisine": "Beer", "price": "$$", "image": "", "distance": 0.1},
-                {"id": "s2", "name": "B", "cuisine": "Wine", "price": "$$", "image": "", "distance": 0.2},
+                {"id": "s1", "name": "A", "cuisine": "Beer", "price": "$$", "image": "", "distance": 0.1, "lat": 40.75, "lng": -73.99},
+                {"id": "s2", "name": "B", "cuisine": "Wine", "price": "$$", "image": "", "distance": 0.2, "lat": 40.7, "lng": -74.0},
             ],
         }
         r = s.post(f"{API}/crawls", json=payload)
@@ -136,10 +136,19 @@ class TestCrawls:
 
 
 # ------------------ New: check-in endpoint ------------------
+def _ensure_crawl(s):
+    if not getattr(pytest, "crawl_code", None):
+        r = s.post(f"{API}/crawls", json={"mode": "bars", "label": "TEST_crawl", "stops": [
+            {"id": "s1", "name": "A", "lat": 40.75, "lng": -73.99},
+            {"id": "s2", "name": "B", "lat": 40.7, "lng": -74.0}]})
+        pytest.crawl_code = r.json()["code"]
+    return pytest.crawl_code
+
+
 class TestCheckin:
     def test_checkin_success_and_persistence(self, s, mongo):
-        code = getattr(pytest, "crawl_code", "AAAAAAAA")
-        body = {"stop_id": "TEST_s1", "stop_index": 0, "lat": 40.75, "lng": -73.99, "source": "gps"}
+        code = _ensure_crawl(s)
+        body = {"stop_id": "s1", "stop_index": 0, "lat": 40.75, "lng": -73.99, "source": "gps"}
         r = s.post(f"{API}/crawls/{code}/checkin", json=body)
         assert r.status_code == 200, r.text
         j = r.json()
@@ -148,7 +157,7 @@ class TestCheckin:
 
         # verify persistence (both created_at ISO string AND expire_at BSON datetime)
         time.sleep(0.3)
-        doc = mongo.crawl_checkins.find_one({"code": code, "stop_id": "TEST_s1"})
+        doc = mongo.crawl_checkins.find_one({"code": code, "stop_id": "s1"})
         assert doc is not None, "check-in not persisted"
         assert isinstance(doc["created_at"], str), "created_at must be ISO string"
         assert isinstance(doc["expire_at"], datetime), "expire_at must be BSON datetime"
@@ -162,16 +171,16 @@ class TestCheckin:
         assert "code_1" in idx, f"missing code index. Got: {list(idx.keys())}"
 
     def test_source_coerced_to_manual(self, s, mongo):
-        code = getattr(pytest, "crawl_code", "AAAAAAAA")
+        code = _ensure_crawl(s)
         r = s.post(f"{API}/crawls/{code}/checkin", json={
-            "stop_id": "TEST_srcbad", "stop_index": 1, "lat": 40.7, "lng": -74.0, "source": "spaceship"
+            "stop_id": "s2", "stop_index": 1, "lat": 40.7, "lng": -74.0, "source": "spaceship"
         })
         assert r.status_code == 200
-        doc = mongo.crawl_checkins.find_one({"code": code, "stop_id": "TEST_srcbad"})
+        doc = mongo.crawl_checkins.find_one({"code": code, "stop_id": "s2"})
         assert doc and doc["source"] == "manual"
 
     def test_stop_index_out_of_range_rejected(self, s):
-        code = getattr(pytest, "crawl_code", "AAAAAAAA")
+        code = _ensure_crawl(s)
         r = s.post(f"{API}/crawls/{code}/checkin", json={
             "stop_id": "x", "stop_index": 99, "lat": 0, "lng": 0, "source": "gps"
         })
@@ -182,7 +191,7 @@ class TestCheckin:
         assert r2.status_code == 422
 
     def test_lat_lng_out_of_range_rejected(self, s):
-        code = getattr(pytest, "crawl_code", "AAAAAAAA")
+        code = _ensure_crawl(s)
         r = s.post(f"{API}/crawls/{code}/checkin", json={
             "stop_id": "x", "stop_index": 0, "lat": 999, "lng": 0, "source": "gps"
         })
@@ -193,7 +202,7 @@ class TestCheckin:
         assert r2.status_code == 422
 
     def test_rate_limit_60_per_min(self, s):
-        code = getattr(pytest, "crawl_code", "AAAAAAAA")
+        code = _ensure_crawl(s)
         # Fire many rapid requests; expect at least one 429 (limit is 60/min per IP)
         # Note: preview ingress may vary the source IP; accept either strict enforcement
         # or note it as informational.
