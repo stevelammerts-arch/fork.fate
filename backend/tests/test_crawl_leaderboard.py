@@ -56,6 +56,18 @@ def _gps_checkin_all(code, stops):
             "lat": st["lat"], "lng": st["lng"], "source": "gps",
         }, timeout=15)
         assert r.status_code == 200, r.text
+        _age_checkins(code)
+
+
+
+def _age_checkins(code):
+    """Real crews take time between stops (plausibility check) — age prior arrivals."""
+    from datetime import datetime, timedelta, timezone
+    from pymongo import MongoClient
+    db = MongoClient(os.environ["MONGO_URL"])[os.environ["DB_NAME"]]
+    old = (datetime.now(timezone.utc) - timedelta(hours=2)).isoformat()
+    cutoff = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
+    db.crawl_checkins.update_many({"code": code, "created_at": {"$gt": cutoff}}, {"$set": {"created_at": old}})
 
 
 class TestCompletePayload:
@@ -109,7 +121,7 @@ class TestLeaderboardOrdering:
         # stops and log a GPS arrival for each — then any entry claiming
         # <= 6 stops with a plausible pace can rank.
         body["stops"] = [
-            {"id": c, "name": c.upper(), "lat": 1 + i, "lng": 1 + i,
+            {"id": c, "name": c.upper(), "lat": 1 + i * 0.01, "lng": 1 + i * 0.01,
              "google_url": f"https://x.example/{i}"}
             for i, c in enumerate("abcdef")
         ]

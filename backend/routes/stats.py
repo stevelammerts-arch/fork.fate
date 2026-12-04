@@ -1,6 +1,5 @@
 """Community stat counters: fates dealt, crawls completed, reveal reactions,
 plus the anonymous visitor-geography pageview beacon."""
-import hashlib
 import logging
 from datetime import datetime, timezone, timedelta
 

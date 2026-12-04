@@ -47,10 +47,22 @@ def crawl_code(s):
 
 
 def _post_checkin(s, code, stop_id, source="gps", stop_index=0):
-    return s.post(f"{API}/crawls/{code}/checkin", json={
+    r = s.post(f"{API}/crawls/{code}/checkin", json={
         "stop_id": stop_id, "stop_index": stop_index,
         "lat": 40.7, "lng": -74.0, "source": source,
     })
+    _age_checkins(code)
+    return r
+
+def _age_checkins(code):
+    """Real crews take time between stops (plausibility check) — age prior arrivals."""
+    from datetime import datetime, timedelta, timezone
+    from pymongo import MongoClient
+    db = MongoClient(os.environ["MONGO_URL"])[os.environ["DB_NAME"]]
+    old = (datetime.now(timezone.utc) - timedelta(hours=2)).isoformat()
+    cutoff = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
+    db.crawl_checkins.update_many({"code": code, "created_at": {"$gt": cutoff}}, {"$set": {"created_at": old}})
+
 
 
 def _clear_checkins(mongo, code):

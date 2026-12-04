@@ -1,0 +1,43 @@
+{
+  "summary": "Tested the security-report fixes (PO-01, P1-01, P1-02, P1-03) on the backend and frontend. Backend: the full suite passes (475, run against localhost:8001), including a new file test_security_fixes_extended.py with 12 tests: owner gating for publish/photo/holder/unstamp/delete, image auth with the header and with ?k=, one-time legacy claim, published legacy passports not claimable, wall_id thumbnails, CORS checked against localhost:8001 (exact origins only; sibling *.emergent.host and *.preview.emergentagent.com are rejected), the sponsor-click dedupe on a TEST sponsor (2 clicks -> clicks=1), and the essentials response plus its cache. Frontend: dealing a passport from Home > Passports with ZIP 90210 saves ff_passport_keys {CODE:key}. On /p/CODE the owner can save a name, upload a holder photo, stamp manually, add a stop selfie (the images load with &k=), undo a stamp and delete with the two-tap confirm. Requests carry X-Passport-Key. A fresh browser with no key gets the passport-view-only page: progress, stop list, 'Deal your own passport', no owner controls and no private images. Legacy auto-claim works: POST /claim, then the GET is repeated with the key and owner controls appear. /wall renders wall-item-<wall_id> with the thumb, opens the award in a new tab, and the code is not in the DOM. The shared crawl /c/CODE works for both the auto-GPS check-in (200) and the manual check-off (200). Nearby Help with 90210 returns 3 pharmacies. In the browser, POST /api/track/sponsor-click returns 404. Found 1 bug: a repeat stamp returns owner:false and flips the page to view-only.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/passports/{code}/stamp", "issue": "When the stop is already stamped (double tap, retry), the endpoint returns {**_public(doc), already_stamped: True}. That response has owner=False. Passport.jsx postStamp then calls setData(d) and, since data.owner is false, renders PassportViewOnly. The real owner loses their controls until they reload. Reproduced with the API: 2nd stamp -> already_stamped True, owner False. Fix: return _public(doc, owner=True) at passports.py line 190."},
+      {"endpoint": "POST /api/crawls/{code}/checkin and POST /api/passports/{code}/stamp (gps)", "issue": "Residual P1-03 risk. The client sets the stop coordinates when it creates the crawl or passport, and it also sends the GPS lat/lng. A scripted client can create a crawl with any stops and then 'check in' using those same coordinates, so it can still earn a verified leaderboard run. The distance check only stops random coordinates. Consider rate or plausibility checks per IP (min time between GPS check-ins, speed between stops like the passport has), or a signed server time window."},
+      {"endpoint": "POST /api/passports/{code}/claim", "issue": "48 legacy passports without an owner are still in the DB. Anyone who has one of their codes (for example from a shared link) can claim it before the real owner and lock the owner out. This is accepted by design, but consider limiting claims to passports created before the cutover and with no stamps in the last N days, or expiring claimability after a grace period."},
+      {"endpoint": "GET /api/passports/{code}/photo|holder-photo?k=", "issue": "The owner key travels in the img URL query string, so it lands in access/CDN logs and browser history. Same-origin only, so the risk is low. Possible improvements: a short-lived signed URL, or fetching the image with the header and using a blob URL."},
+      {"endpoint": "POST /api/sponsors/{id}/click", "issue": "The dedupe record is written before the active/exists check, so clicks on unknown ids still create stat_dedupe docs, and a repeat click on an inactive sponsor returns ok:true. Cosmetic."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Passport.jsx postStamp", "issue": "Repeat or duplicate stamp responses carry owner:false, so the owner page switches to view-only (backend root cause above).", "selector": "[data-testid=passport-stamp-manual-N]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [
+      {"flow": "Legacy auto-claim (lib/passports.js response interceptor)", "issue": "Possible race, not reproduced. If two GETs for the same unclaimed code resolve before the claim POST finishes (StrictMode double effect), both fire a claim. One gets 403, and its stale owner:false response can be the last one passed to setData. Consider de-duplicating in-flight claims per code with a module-level promise map.", "affected_selectors": ["[data-testid=passport-view-only]", "[data-testid=passport-id-page]"]}
+    ],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_security_fixes_extended.py", "/app/backend/tests/test_security_report_fixes.py", "/app/test_reports/pytest/iteration_81_security.xml"],
+  "action_items": [
+    "passports.py stamp_passport: on already_stamped, return {**_public(doc, owner=True), 'already_stamped': True}. The caller already passed _owned().",
+    "Optional hardening: crawl GPS check-in plausibility (time/speed between stops, per-IP cap), because the client sets the stop coordinates.",
+    "Optional: de-duplicate concurrent claim POSTs in the lib/passports.js interceptor.",
+    "Optional: conftest _db_janitor deletes crawls/restaurants/crawl_completions by the TEST prefix alone, which can delete data from parallel runs. Track ids instead."
+  ],
+  "critical_code_review_comments": [
+    "conftest.py auto-attaches the X-Passport-Key for any passport created in the test session. Tests that mean to be anonymous must send an explicit X-Passport-Key: '' (an empty headers dict still gets the key added). Easy to get false positives.",
+    "_essentials cache is in-process (dict cleared at 1000 entries), so it isn't shared across replicas or kept after a restart. That's fine for the budget goal, but a Mongo TTL cache would be sturdier.",
+    "Each Nearby Help category costs 1 billed call against the 40 per-IP cap. The UI fetches per tile, which is good. An 'all categories' request would use 10 calls at once.",
+    "CORS works as specified: pinned exact origins, and the preview host is opt-in via ALLOW_PREVIEW_ORIGINS=1 (set in the preview .env; make sure it is off in production)."
+  ],
+  "updated_files": ["/app/backend/tests/test_security_fixes_extended.py"],
+  "success_rate": {"backend": "100% (475/475 incl. 12 new)", "frontend": "95% (all requested flows work; 1 medium bug on repeat stamp)"},
+  "test_credentials": "Admin password from /app/memory/test_credentials.md works (used via Bearer token from the ff_admin cookie)",
+  "seed_data_creation": "Temporary only, all removed by code/id: TEST passports (ZDRCN8, SPEJF3 via the Home deal, plus the test-file ones), inserted legacy docs TLGCY7/TWALL9, crawl YZWZG39B with its checkins/positions, and sponsor TEST_ClickSponsor. About 2 billed Google essentials calls (pharmacy 90210) plus one Home passport deal.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Onboarding: click theme-welcome-option-dark, then mode-chooser-<mode>, then mode-guide-skip / text 'Skip intro'. Passport deal: passport-setup-zip, passport-category-food, passport-size-3, passport-setup-cta. Delete needs 2 clicks on passport-delete. To act as owner in a fresh browser, set localStorage ff_passport_keys={CODE:key}. For legacy auto-claim, insert a Mongo doc with no owner_hash or published_at and put the code in ff_passports. Photo upload needs a real JPEG (a 1x1 PNG fails the client-side resize). The wall is empty in this DB (0 published).",
+  "rca of the issue": "Repeat-stamp view-only flip: stamp_passport goes through _owned(), but the early return at line 190 calls _public(doc) with the default owner=False. Every other write path returns owner=True. The frontend uses the owner field to choose between the owner page and the read-only page, so this response downgrades the UI. Repro: POST the stamp twice with the right key; the 2nd response has owner:false."
+}

@@ -38,11 +38,13 @@ function savePassportKey(code, key) {
   if (!code || !key) return;
   try { localStorage.setItem(KEYS, JSON.stringify({ ...readKeys(), [code.toUpperCase()]: key })); } catch { /* storage unavailable */ }
 }
-/** Query-string form for <img> requests that can't send headers. */
-export const keyParam = (code) => (passportKey(code) ? `&k=${encodeURIComponent(passportKey(code))}` : "");
+/** Read-only photo key for <img> URLs (can't send headers); never the owner key. */
+export const keyParam = (viewKey) => (viewKey ? `&k=${encodeURIComponent(viewKey)}` : "");
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 const codeOf = (url = "") => (url.match(/\/api\/passports\/([A-Za-z0-9]{4,8})(?=[/?]|$)/) || [])[1];
+
+const claiming = {};
 
 // Attach the owner key to every passport request, and keep keys handed out on create/claim.
 axios.interceptors.request.use((config) => {
@@ -57,10 +59,10 @@ axios.interceptors.response.use(async (res) => {
   // Passports dealt on this device before owner keys existed: claim once, then refetch.
   const code = codeOf(res.config?.url);
   if (code && res.config.method === "get" && d?.claimable && !passportKey(code) && readPassports().some((p) => p.code === d.code)) {
-    try {
-      const { data: c } = await axios.post(`${API}/passports/${d.code}/claim`);
-      if (c?.owner_key) return axios.get(res.config.url);
-    } catch { /* not claimable — stays view-only */ }
+    // One claim per code even if several loads race (StrictMode double effects).
+    if (!claiming[d.code]) claiming[d.code] = axios.post(`${API}/passports/${d.code}/claim`).then((r) => r.data).catch(() => null);
+    const c = await claiming[d.code];
+    if (c?.owner_key || passportKey(code)) return axios.get(res.config.url);
   }
   return res;
 });

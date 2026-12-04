@@ -7,6 +7,7 @@ they persist — unlike crawl check-ins, which are ephemeral breadcrumbs.
 import base64
 import hashlib
 import hmac
+import os
 import secrets
 from datetime import datetime, timezone
 
@@ -37,6 +38,8 @@ def _gen_code(n: int = 6) -> str:
 # photos need the secret owner key issued at creation (stored only as a hash);
 # the wall links by a separate read-only wall_id so it never leaks the code.
 KEY_HEADER = "X-Passport-Key"
+# Pre-key passports can only be claimed during a short grace window after launch.
+CLAIM_DEADLINE = datetime(2027, 1, 15, tzinfo=timezone.utc)
 
 
 def _key_hash(key: str) -> str:
@@ -44,15 +47,30 @@ def _key_hash(key: str) -> str:
 
 
 def _is_owner(doc: dict, request: Request) -> bool:
-    key = request.headers.get(KEY_HEADER) or request.query_params.get("k") or ""
+    key = request.headers.get(KEY_HEADER) or ""
     h = doc.get("owner_hash")
     return bool(key and h and hmac.compare_digest(_key_hash(key), h))
+
+
+def _view_key(doc: dict) -> str:
+    """Read-only key for <img> URLs (which can't send headers). It only unlocks the
+    owner's private photos, so if a URL leaks into logs/history no write is possible."""
+    h = doc.get("owner_hash") or ""
+    return hmac.new(os.environ["JWT_SECRET"].encode(), f"view:{h}".encode(), hashlib.sha256).hexdigest()[:32] if h else ""
 
 
 async def _owned(code: str, request: Request) -> dict:
     doc = await _get_or_404(code)
     if not _is_owner(doc, request):
         raise HTTPException(status_code=403, detail="Only this passport's owner can change it")
+    return doc
+
+
+async def _viewable(code: str, request: Request) -> dict:
+    doc = await _get_or_404(code)
+    vk = request.query_params.get("k") or ""
+    if not (_is_owner(doc, request) or (vk and _view_key(doc) and hmac.compare_digest(vk, _view_key(doc)))):
+        raise HTTPException(status_code=403, detail="Only this passport's owner can see its photos")
     return doc
 
 
@@ -80,8 +98,9 @@ def _public(doc: dict, owner: bool = False) -> dict:
         "has_holder_photo": bool(doc.get("holder_photo")),
         "published_at": doc.get("published_at"),
         "owner": owner,
+        "view_key": _view_key(doc) if owner else "",
         # Pre-ownership passports that were never on the wall can be claimed once.
-        "claimable": not doc.get("owner_hash") and not doc.get("published_at"),
+        "claimable": not doc.get("owner_hash") and not doc.get("published_at") and datetime.now(timezone.utc) <= CLAIM_DEADLINE,
     }
 
 
@@ -168,7 +187,7 @@ async def claim_passport(code: str):
     """One-time owner key for passports made before ownership keys existed.
     Never for ones posted to the wall — their code was public."""
     doc = await _get_or_404(code)
-    if doc.get("owner_hash") or doc.get("published_at"):
+    if doc.get("owner_hash") or doc.get("published_at") or datetime.now(timezone.utc) > CLAIM_DEADLINE:
         raise HTTPException(status_code=403, detail="This passport can't be claimed")
     key = secrets.token_urlsafe(24)
     res = await db.passports.update_one(
@@ -187,7 +206,7 @@ async def stamp_passport(code: str, payload: PassportStamp, request: Request):
     if not stop:
         raise HTTPException(status_code=404, detail="That stop isn't on this passport")
     if any(s.get("stop_id") == payload.stop_id for s in doc.get("stamps", [])):
-        return {**_public(doc), "already_stamped": True}
+        return {**_public(doc, owner=True), "already_stamped": True}
 
     verified = False
     note = None
@@ -281,7 +300,7 @@ def _image_response(data_url: str) -> Response:
 
 @router.get("/passports/{code}/photo/{stop_id}")
 async def get_stop_photo(code: str, stop_id: str, request: Request):
-    doc = await _owned(code, request)
+    doc = await _viewable(code, request)
     stamp = next((s for s in doc.get("stamps", []) if s.get("stop_id") == stop_id), None)
     if not stamp or not stamp.get("photo"):
         raise HTTPException(status_code=404, detail="No photo for that stop")
@@ -301,7 +320,7 @@ async def set_holder(code: str, payload: PassportHolder, request: Request):
 
 @router.get("/passports/{code}/holder-photo")
 async def get_holder_photo(code: str, request: Request):
-    doc = await _owned(code, request)
+    doc = await _viewable(code, request)
     if not doc.get("holder_photo"):
         raise HTTPException(status_code=404, detail="No passport photo yet")
     return _image_response(doc["holder_photo"])

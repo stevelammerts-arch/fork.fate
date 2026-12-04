@@ -141,8 +141,8 @@ export default function Passport() {
   const [bookOpen, setBookOpen] = useState(false);
   const [award, setAward] = useState(null);
 
-  const photoUrl = (stopId) => `${API}/passports/${code}/photo/${encodeURIComponent(stopId)}?v=${data?.stamped ?? 0}${keyParam(code)}`;
-  const holderPhotoUrl = () => `${API}/passports/${code}/holder-photo?v=${holderVersion}${keyParam(code)}`;
+  const photoUrl = (stopId) => `${API}/passports/${code}/photo/${encodeURIComponent(stopId)}?v=${data?.stamped ?? 0}${keyParam(data?.view_key)}`;
+  const holderPhotoUrl = () => `${API}/passports/${code}/holder-photo?v=${holderVersion}${keyParam(data?.view_key)}`;
 
   // The ID page: your own passport photo and the name printed on the award.
   const saveHolder = async (fields) => {

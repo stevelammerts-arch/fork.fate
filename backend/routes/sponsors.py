@@ -548,6 +548,8 @@ async def coupons_chains_nearby(category: str = "food", limit: int = 1, exclude:
 @router.post("/sponsors/{sponsor_id}/click", dependencies=[Depends(rate_limit(60))])
 async def sponsor_click(sponsor_id: str, request: Request):
     """Count a click from the marquee / result card toward a sponsor's stats."""
+    if not await db.sponsors.find_one({"id": sponsor_id, "active": True}, {"_id": 1}):
+        return {"ok": False}
     if not await _stat_first_seen(f"clk:{sponsor_id}:{client_ip(request)}", _CLICK_TTL):
         return {"ok": True}
     r = await db.sponsors.update_one({"id": sponsor_id, "active": True}, {"$inc": {"clicks": 1}})

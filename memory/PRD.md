@@ -3324,3 +3324,10 @@ inside playHeistSound).
 - httpx/httpcore loggers set to WARNING (they logged Google API key in URLs); old backend logs truncated.
 - Deleted old builds: tmp/aab_v5 v4/v5/unsigned + extracted dirs, tmp/fork-fate-repo (424 MB old clone). Keys saved first to play_signing/archive-old-copy/ (ORIGINAL-signing.keystore + key-info, forkfate-upload.keystore, Play copy txt). Signed v6 AAB kept at play_signing/forkfate-v6-api36.aab. .gitignore: *.aab *.apk *.keystore *.jks play_signing/ tmp/.
 - Fixed stale test (feedback stores ip_hash, never raw ip). Backend suite: 458 passed.
+
+## 2026-12-04 — External security report fixes (PO-01, P1-01..03)
+- PO-01 passports: create returns secret `owner_key` (stored as sha256 `owner_hash`); all writes + private photos need header X-Passport-Key. Photos in <img> use read-only `view_key` (HMAC of owner_hash with JWT_SECRET) via ?k=. Wall uses separate `wall_id` (+ GET /passports/wall/{wall_id}/thumb); code never on wall. Legacy unpublished passports claimable once (POST /claim) until 2027-01-15; frontend lib/passports.js axios interceptors store/attach keys and auto-claim (deduped). Non-owners see PassportViewOnly.
+- P1-01 CORS/WebAuthn: exact origins only (fork-fate.com, www, web-fate-launch.emergent.host, + preview host if ALLOW_PREVIEW_ORIGINS).
+- P1-02 Google budget: per-IP daily cap GOOGLE_PER_IP_DAILY_CAP=40 (db.google_ip_budget, TTL), 15% of global cap reserved for Nearby Help (pool="help"), essentials cached 12h per ~1km. REQUEST_IP contextvar set in server middleware.
+- P1-03: legacy /api/track/sponsor-click removed (RestaurantCard uses deduped /sponsors/{id}/click; unknown/inactive ids skip dedupe write). Crawl check-ins require real crawl + stop; GPS within 0.15 mi, ≥120 s and ≤20 mph since previous GPS arrival; complete() verifies crawl exists and stop count.
+- Tests: backend/tests/test_security_report_fixes.py + testing agent's test_security_fixes_extended.py; conftest injects passport keys. Suite 475 passed. iteration_81 (bug fixed: repeat stamp returned owner:false).

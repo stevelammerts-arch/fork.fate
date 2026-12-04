@@ -38,6 +38,8 @@ async def _ensure_checkin_indexes():
 
 # Client counts "arrived" at ~95 m; allow GPS drift on top of that.
 GPS_CHECKIN_RADIUS_MI = 0.15
+GPS_MIN_SECONDS_BETWEEN_STOPS = 120
+GPS_MAX_MPH = 20
 
 
 def _gen_crawl_code(n: int = 8) -> str:
@@ -198,6 +200,17 @@ async def record_checkin(code: str, payload: CrawlCheckinCreate):
             raise HTTPException(status_code=400, detail="A GPS check-in needs coordinates")
         if haversine_miles(payload.lat, payload.lng, stop["lat"], stop["lng"]) > GPS_CHECKIN_RADIUS_MI:
             raise HTTPException(status_code=409, detail="You're not at this stop yet")
+        # Plausibility vs. this crawl's previous GPS arrival (scripted runs arrive
+        # everywhere at once): a real crew needs time and a human pace between stops.
+        prev = await db.crawl_checkins.find_one(
+            {"code": clean_code, "source": "gps", "stop_id": {"$ne": payload.stop_id}},
+            {"_id": 0, "lat": 1, "lng": 1, "created_at": 1}, sort=[("created_at", -1)],
+        )
+        if prev and prev.get("lat") is not None and prev.get("created_at"):
+            elapsed = (now - datetime.fromisoformat(prev["created_at"])).total_seconds()
+            hop = haversine_miles(prev["lat"], prev["lng"], payload.lat, payload.lng)
+            if elapsed < GPS_MIN_SECONDS_BETWEEN_STOPS or hop / max(elapsed / 3600.0, 1e-6) > GPS_MAX_MPH:
+                raise HTTPException(status_code=429, detail="Too quick between stops — enjoy this one first")
     await db.crawl_checkins.update_one(
         {"code": clean_code, "stop_id": payload.stop_id, "source": payload.source},
         {

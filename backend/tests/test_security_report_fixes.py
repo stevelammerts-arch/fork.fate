@@ -34,7 +34,8 @@ def test_passport_writes_need_owner_key():
     assert requests.post(f"{API}/passports/{code}/claim", headers=anon).status_code == 403
     r = requests.post(f"{API}/passports/{code}/stamp", json={"stop_id": "s0", "source": "manual"}, headers=hk)
     assert r.status_code == 200 and r.json()["owner"] is True
-    assert requests.get(f"{API}/passports/{code}/photo/s0?k={key}", headers=anon).status_code == 404  # authorised, just no photo
+    vk = requests.get(f"{API}/passports/{code}", headers=hk).json()["view_key"]
+    assert requests.get(f"{API}/passports/{code}/photo/s0?k={vk}", headers=anon).status_code == 404  # authorised, just no photo
     assert requests.delete(f"{API}/passports/{code}", headers=hk).status_code == 200
 
 
@@ -67,3 +68,5 @@ def test_checkins_bound_to_real_crawl_stops():
     assert requests.post(url, json={"stop_id": "s0", "source": "gps"}).status_code == 400
     assert requests.post(url, json={"stop_id": "s0", "source": "gps", "lat": 34.0705, "lng": -118.4}).status_code == 200
     assert requests.post(url, json={"stop_id": "s1", "source": "manual"}).status_code == 200
+    # a scripted run "arriving" at the next stop seconds later is rejected
+    assert requests.post(url, json={"stop_id": "s1", "source": "gps", "lat": 34.08, "lng": -118.4}).status_code == 429
