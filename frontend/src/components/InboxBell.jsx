@@ -14,6 +14,24 @@ const ago = (ms) => {
   return h < 24 ? `${h}h` : `${Math.round(h / 24)}d`;
 };
 
+// Phones: tuck the quiet bell away while scrolling down so it never sits on the
+// form; it returns on scroll-up and always shows while news is unread.
+function useScrollTucked() {
+  const [tucked, setTucked] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 8) return;
+      setTucked(y > last && y > 120);
+      last = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  return tucked;
+}
+
 function useInbox() {
   const [list, setList] = useState(readInbox);
   useEffect(() => {
@@ -72,6 +90,7 @@ export default function InboxBell() {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState("all");
+  const tucked = useScrollTucked();
   const unread = list.filter((m) => !m.read).length;
   const shown = tab === "all" ? list : list.filter((m) => (m.category || "news") === tab);
   if (pathname.startsWith("/admin") || pathname.startsWith("/dev")) return null;
@@ -80,7 +99,8 @@ export default function InboxBell() {
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
-        <button aria-label={t("Messages")} data-testid="inbox-bell" className={`fixed right-3 top-[60px] z-[45] grid h-10 w-10 place-items-center rounded-full border shadow-lg transition-transform duration-200 hover:scale-110 active:scale-95 md:right-6 md:top-[52px] ${unread ? "ff-inbox-flash border-[#FFD36B] bg-[#E01E26] text-white" : "border-black/10 bg-white/85 text-[#5A5F66] backdrop-blur-md"}`}>
+        <button aria-label={t("Messages")} data-testid="inbox-bell" style={{ top: "calc(var(--ff-bell-top) + env(safe-area-inset-top, 0px))" }}
+          className={`ff-inbox-bell fixed right-3 z-[45] grid h-11 w-11 place-items-center rounded-full border shadow-lg transition-[transform,opacity] duration-300 hover:scale-110 active:scale-95 md:right-6 ${tucked && !unread && !open ? "pointer-events-none -translate-y-16 opacity-0 md:translate-y-0 md:opacity-100 md:pointer-events-auto" : ""} ${unread ? "ff-inbox-flash border-[#FFD36B] bg-[#E01E26] text-white" : "border-black/10 bg-white/85 text-[#5A5F66] backdrop-blur-md"}`}>
           {unread ? <span className="font-serif text-2xl font-black leading-none" data-testid="inbox-alert">!</span> : <Bell className="h-4 w-4" />}
           {unread > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-[#111] px-1 text-[10px] font-bold text-white" data-testid="inbox-count">{unread}</span>}
         </button>

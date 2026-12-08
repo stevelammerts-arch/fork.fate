@@ -99,14 +99,14 @@ export function CherryBloom({ onDone }) {
             style={{ background: "radial-gradient(ellipse at 50% 45%, rgba(242,169,196,0.45) 0%, rgba(242,169,196,0) 70%)", filter: "blur(10px)", opacity: bloomed ? 1 : 0 }}
           />
           <img
-            src="/season-spring-bud.png"
+            src="/season-spring-bud.webp"
             alt=""
             className="absolute inset-0 h-full w-full select-none object-contain transition-opacity duration-700"
             style={{ opacity: bloomed ? 0 : 1, filter: `drop-shadow(0 8px 14px rgba(0,0,0,0.5)) brightness(${1 + coaxes * 0.1})` }}
             draggable={false}
           />
           <img
-            src="/season-spring-bloom.png"
+            src="/season-spring-bloom.webp"
             alt=""
             className="absolute inset-0 h-full w-full select-none object-contain transition-opacity duration-700"
             style={{ opacity: bloomed ? 1 : 0, filter: "drop-shadow(0 0 22px rgba(242,169,196,0.4)) drop-shadow(0 8px 14px rgba(0,0,0,0.5))" }}

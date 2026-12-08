@@ -380,7 +380,7 @@ export function CompanionPatrol({ s1, s2, glow, dustCol = ["#FFF9D9", "#FFD36B"]
       )}
       {knock && heistKind === "crash" && (
         <div className="absolute overflow-hidden bg-black ring-1 ring-white/25" style={{ left: knock.x, top: knock.y, width: knock.w, height: knock.w, borderRadius: "9999px", animation: "ffLogoKnockL 0.9s cubic-bezier(0.25,0.8,0.5,1) forwards" }} data-testid="surf-heist-logo">
-          <img src="/logo-tiki.png" alt="" className="h-full w-full object-contain" style={{ borderRadius: "9999px" }} />
+          <img src="/logo-tiki.webp" alt="" className="h-full w-full object-contain" style={{ borderRadius: "9999px" }} />
         </div>
       )}
       {burst && (

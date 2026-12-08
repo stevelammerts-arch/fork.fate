@@ -55,7 +55,7 @@ function PumpkinArt({ lit, blaze }) {
       </div>
       {/* inner flame sprite once anything is lit */}
       {lit > 0 && (
-        <img src={`/flame_alt_${Math.min(lit, 4)}.png`} alt="" className="pointer-events-none absolute left-1/2 top-[46%] -translate-x-1/2 opacity-80 mix-blend-screen" style={{ width: `${16 + lit * 8}%`, filter: "blur(1px)", animation: "ffLanternFlicker 0.35s steps(2,end) infinite" }} />
+        <img src={`/flame_alt_${Math.min(lit, 4)}.webp`} alt="" className="pointer-events-none absolute left-1/2 top-[46%] -translate-x-1/2 opacity-80 mix-blend-screen" style={{ width: `${16 + lit * 8}%`, filter: "blur(1px)", animation: "ffLanternFlicker 0.35s steps(2,end) infinite" }} />
       )}
     </div>
   );

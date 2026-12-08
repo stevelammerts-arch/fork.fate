@@ -31,15 +31,15 @@ function wrapLines(ctx, text, maxWidth) {
 // Per-theme styling for the shareable Fate Card (art, colors, headline).
 const FATE_CARD = {
   dark:   { hand: true },
-  light:  { lightBg: true,  bg1: "#F7F1E6", bg2: "#E9DAC1", accent: "#4F6F47", art: "/logo-mark-light.png", artSize: 190, kicker: "FATE HAS DEALT YOUR TABLE" },
-  fall:   { lightBg: true,  bg1: "#F6E9D4", bg2: "#E7C79B", accent: "#C0451B", art: "/leaf-orange.png",     artSize: 170, kicker: "FATE FALLS TO", scatter: ["/leaf-red.png", "/leaf-yellow.png", "/leaf-brown.png"] },
-  winter: { lightBg: true,  bg1: "#EAF3FA", bg2: "#C6DCEE", accent: "#2E77A6", art: "/flake-white.png",     artSize: 160, kicker: "FATE IS SEALED IN FROST", scatter: ["/flake-blue.png", "/flake-silver.png", "/flake-white.png"] },
-  spring: { lightBg: true,  bg1: "#F6FBEF", bg2: "#F3D9E7", accent: "#D46A9F", art: "/blossom-pink.png",    artSize: 165, kicker: "FATE BLOOMS AT", scatter: ["/blossom-white.png", "/blossom-pink.png", "/blossom-white.png"] },
-  summer: { lightBg: true,  bg1: "#BFE8F7", bg2: "#EAD199", accent: "#E07E17", art: "/summer-sun.png",      artSize: 195, kicker: "FATE UNDER THE SUN" },
-  cyber:  { lightBg: false, bg1: "#070A16", bg2: "#160A28", accent: "#22E0E0", art: "/cyber-neon-logo.png", artSize: 300, kicker: "FATE.EXE // EXECUTED", glow2: "#C77DFF" },
-  steam:  { lightBg: false, bg1: "#1B120A", bg2: "#0F0A06", accent: "#D9A44E", art: "/steam-gears.png",     artSize: 260, kicker: "THE MACHINE DECREES" },
-  tiki:   { lightBg: false, bg1: "#2A140A", bg2: "#150B06", accent: "#F0A24E", art: "/tiki-guy-card.png",   artSize: 260, kicker: "THE TIKI GODS CHOOSE" },
-  fantasy:{ lightBg: false, bg1: "#1A0E08", bg2: "#080503", accent: "#E6B23A", art: "/logo-ouroboros.png", artSize: 300, kicker: "THE DRAGON GRANTS YOUR QUEST", glow2: "#E0561E" },
+  light:  { lightBg: true,  bg1: "#F7F1E6", bg2: "#E9DAC1", accent: "#4F6F47", art: "/logo-mark-light.webp", artSize: 190, kicker: "FATE HAS DEALT YOUR TABLE" },
+  fall:   { lightBg: true,  bg1: "#F6E9D4", bg2: "#E7C79B", accent: "#C0451B", art: "/leaf-orange.webp",     artSize: 170, kicker: "FATE FALLS TO", scatter: ["/leaf-red.webp", "/leaf-yellow.webp", "/leaf-brown.webp"] },
+  winter: { lightBg: true,  bg1: "#EAF3FA", bg2: "#C6DCEE", accent: "#2E77A6", art: "/flake-white.webp",     artSize: 160, kicker: "FATE IS SEALED IN FROST", scatter: ["/flake-blue.webp", "/flake-silver.webp", "/flake-white.webp"] },
+  spring: { lightBg: true,  bg1: "#F6FBEF", bg2: "#F3D9E7", accent: "#D46A9F", art: "/blossom-pink.webp",    artSize: 165, kicker: "FATE BLOOMS AT", scatter: ["/blossom-white.webp", "/blossom-pink.webp", "/blossom-white.webp"] },
+  summer: { lightBg: true,  bg1: "#BFE8F7", bg2: "#EAD199", accent: "#E07E17", art: "/summer-sun.webp",      artSize: 195, kicker: "FATE UNDER THE SUN" },
+  cyber:  { lightBg: false, bg1: "#070A16", bg2: "#160A28", accent: "#22E0E0", art: "/cyber-neon-logo.webp", artSize: 300, kicker: "FATE.EXE // EXECUTED", glow2: "#C77DFF" },
+  steam:  { lightBg: false, bg1: "#1B120A", bg2: "#0F0A06", accent: "#D9A44E", art: "/steam-gears.webp",     artSize: 260, kicker: "THE MACHINE DECREES" },
+  tiki:   { lightBg: false, bg1: "#2A140A", bg2: "#150B06", accent: "#F0A24E", art: "/tiki-guy-card.webp",   artSize: 260, kicker: "THE TIKI GODS CHOOSE" },
+  fantasy:{ lightBg: false, bg1: "#1A0E08", bg2: "#080503", accent: "#E6B23A", art: "/logo-ouroboros.webp", artSize: 300, kicker: "THE DRAGON GRANTS YOUR QUEST", glow2: "#E0561E" },
 };
 
 function hexA(hex, a) {
@@ -230,7 +230,7 @@ async function buildReaperCard(card, golden) {
 
   // Logo badge (top)
   try {
-    const logo = await loadImage("/logo-mark.png");
+    const logo = await loadImage("/logo-mark.webp");
     const s = 120, lx = cx - s / 2, ly = 64, lcy = ly + s / 2;
     ctx.save();
     ctx.beginPath(); ctx.arc(cx, lcy, s / 2, 0, Math.PI * 2); ctx.clip();
@@ -287,7 +287,7 @@ async function buildReaperCard(card, golden) {
 
   // Skeleton hand gripping the card (drawn on top so fingers grip the edges)
   try {
-    const hand = await loadImage("/skeleton-hand.png");
+    const hand = await loadImage("/skeleton-hand.webp");
     const hw = 520, hh = 776, hx = cx - hw / 2, hy = 230;
     ctx.drawImage(hand, hx, hy, hw, hh);
   } catch (e) { console.debug("hand draw skipped", e); }

@@ -446,7 +446,7 @@ export default function Passport() {
           {/* Gold-foil crest, like the one embossed on the cover. */}
           <div className="mb-4 flex flex-col items-center">
             <img
-              src="/logo-crest-gold.png"
+              src="/logo-crest-gold.webp"
               alt="Fork·Fate"
               data-testid="passport-crest"
               className="h-20 w-20 drop-shadow-[0_2px_6px_rgba(120,80,20,0.35)]"

@@ -1595,6 +1595,20 @@ body {
   92%{ opacity: 0.9; }
   100%{ transform: translate(112vw, 36vh) scale(1.05); opacity: 0; }
 }
+/* Inbox bell position (top offset; safe-area added inline) */
+.ff-inbox-bell{ --ff-bell-top: 60px; }
+@media (min-width: 768px){ .ff-inbox-bell{ --ff-bell-top: 52px; } }
+/* Touch screens: finger-sized (≥40px) hit areas for the small pills, share
+   icons and footer links without changing their look on desktop */
+@media (pointer: coarse){
+  [data-testid="header-trophies-pill"], [data-testid="theme-menu-button"], [data-testid="relaunch-guided-button"],
+  [data-testid="header-shop-link"], [data-testid="nearby-help-trigger"], [data-testid="open-favorites-button"],
+  [data-testid="download-app-button"], [data-testid="mobile-sponsor-button"]{ min-height: 40px; }
+  [data-testid="share-facebook"], [data-testid="share-x"], [data-testid="share-whatsapp"],
+  [data-testid="share-instagram"], [data-testid="share-copy"]{ min-width: 40px; min-height: 40px; display: inline-grid; place-items: center; }
+  [data-testid="feedback-link"], [data-testid="how-to-play-link"], [data-testid="check-updates-button"],
+  [data-testid="admin-link"]{ min-height: 40px; display: inline-flex; align-items: center; }
+}
 /* Inbox bell: urgent "!" pulse while unread messages wait */
 .ff-inbox-flash{ animation: ffInboxFlash 1.1s ease-in-out infinite; }
 @keyframes ffInboxFlash{

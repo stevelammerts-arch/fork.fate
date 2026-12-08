@@ -94,7 +94,7 @@ export function LeafPile({ onDone }) {
           data-testid="leafpile-mound"
         >
           <img
-            src="/season-fall-leafpile.png"
+            src="/season-fall-leafpile.webp"
             alt=""
             className="w-full select-none object-contain transition-all duration-500"
             style={{

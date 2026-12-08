@@ -195,7 +195,7 @@ export function WheelOfFate({ names = [], winner, onDone, autoSpin = false }) {
           </svg>
           {/* Fork·Fate crest hub */}
           <img
-            src="/logo-crest.png"
+            src="/logo-crest.webp"
             alt=""
             className="pointer-events-none absolute left-1/2 top-1/2 h-20 w-20 -translate-x-1/2 -translate-y-1/2"
             style={{ filter: "drop-shadow(0 3px 6px rgba(0,0,0,0.7))" }}

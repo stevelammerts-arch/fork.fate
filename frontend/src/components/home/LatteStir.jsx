@@ -4,7 +4,7 @@ import { useLang } from "../../i18n/i18n";
 
 // Total stirring needed: 3 full circles around the cup.
 const STIR_TARGET = Math.PI * 6;
-// Crema circle within /latte-cup.png (fractions of the rendered image box).
+// Crema circle within /latte-cup.webp (fractions of the rendered image box).
 const CREMA = { cx: 0.473, cy: 0.452, d: 0.546 };
 
 /** Cafe rare ritual: a realistic latte with the FF crest drawn in the cream.
@@ -94,7 +94,7 @@ export function LatteStir({ onDone }) {
           role="button"
           aria-label={t("Stir the latte")}
         >
-          <img src="/latte-cup.png" alt="" className="h-64 w-auto object-contain" style={{ filter: "drop-shadow(0 10px 18px rgba(0,0,0,0.5))" }} draggable={false} />
+          <img src="/latte-cup.webp" alt="" className="h-64 w-auto object-contain" style={{ filter: "drop-shadow(0 10px 18px rgba(0,0,0,0.5))" }} draggable={false} />
           {/* the FF crest drawn in cream microfoam — dissolves as you stir */}
           <div
             className="pointer-events-none absolute"

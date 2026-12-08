@@ -22,7 +22,7 @@ export function HomeFooter({ light }) {
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 pb-28 pt-8 md:flex-row md:px-12 md:pb-20">
         <div className="flex items-center gap-2.5">
           <span className={`relative block h-8 w-8 overflow-hidden rounded-full ${light ? "bg-[#F5F0E6]" : "bg-black"}`}>
-            <img src={light ? "/logo-mark-light.png" : "/logo-crest.png"} alt="" className="h-8 w-8 object-contain" />
+            <img src={light ? "/logo-mark-light.webp" : "/logo-crest.webp"} alt="" className="h-8 w-8 object-contain" />
           </span>
           <span className={`font-serif text-lg font-semibold ${light ? "text-[#2A2118]" : "text-white"}`}>Fork·Fate</span>
         </div>

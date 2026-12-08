@@ -53,7 +53,7 @@ function LightBadgePreview({ photo, name, crew, label, ac }) {
     >
       {/* Left: logo */}
       <div className="flex w-[35%] flex-col items-center justify-center gap-1 px-2" style={{ borderRight: "1px solid #E4D9C4" }}>
-        <img src="/logo-mark-light.png" alt="Fork·Fate" className="h-[46%] w-auto object-contain" />
+        <img src="/logo-mark-light.webp" alt="Fork·Fate" className="h-[46%] w-auto object-contain" />
         <span className="font-serif font-bold text-[#2A2118]" style={{ fontSize: "clamp(11px,3.2vw,20px)" }}>Fork·Fate</span>
         <span className="font-bold uppercase tracking-[0.2em]" style={{ color: ac.card, fontSize: "clamp(5px,1.4vw,9px)" }}>{label}</span>
       </div>
@@ -266,7 +266,7 @@ export default function CrawlBadgeDialog({ open, onClose, mode, crawlLabel = "",
                   {!cinemaDone && (
                     <motion.img
                       key="reaper-shocked"
-                      src="/reaper-shocked.png?v=1"
+                      src="/reaper-shocked.webp?v=1"
                       alt=""
                       data-testid="crawl-reaper-shocked"
                       initial={{ opacity: 0, scale: 0.82, y: 14, filter: "blur(3px)" }}

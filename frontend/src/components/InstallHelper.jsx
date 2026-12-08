@@ -107,7 +107,8 @@ export default function InstallHelper() {
 
   return (
     <div
-      className="fixed inset-x-3 bottom-4 z-[55] mx-auto max-w-md animate-in fade-in slide-in-from-bottom-4 duration-500 sm:hidden"
+      style={{ bottom: "calc(1rem + env(safe-area-inset-bottom, 0px))" }}
+      className="fixed inset-x-3 z-[55] mx-auto max-w-md animate-in fade-in slide-in-from-bottom-4 duration-500 sm:hidden"
       data-testid="install-helper"
     >
       <div className="relative overflow-hidden rounded-2xl border border-[#E01E26]/50 bg-[#0B0B0B]/95 p-4 shadow-2xl shadow-black/60 backdrop-blur-md">
@@ -121,7 +122,7 @@ export default function InstallHelper() {
         </button>
         <div className="flex items-start gap-3 pr-6">
           <span className="mt-0.5 block h-10 w-10 shrink-0 overflow-hidden rounded-xl bg-black">
-            <img src="/logo-crest.png" alt="" className="h-10 w-10 object-contain" />
+            <img src="/logo-crest.webp" alt="" className="h-10 w-10 object-contain" />
           </span>
           <div className="min-w-0">
             <p className="font-serif text-base font-bold text-white">{t("Add Fork·Fate to your home screen")}</p>

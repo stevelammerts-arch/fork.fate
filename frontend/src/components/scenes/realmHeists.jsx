@@ -95,7 +95,7 @@ export function SaucerAbduction({ saucer, onActive }) {
       {(phase === 2 || phase === 3) && (
         <div className="absolute left-0 top-0" style={{ transform: phase === 3 ? `translate(${sx - w / 2}px, ${sy - w / 2}px) scale(0.12) rotate(340deg)` : `translate(${cx - w / 2}px, ${cy - w / 2}px)`, opacity: phase === 3 ? 0.25 : 1, transition: "transform 1.25s cubic-bezier(0.55,0,0.8,0.5), opacity 0.5s ease 0.85s" }} data-testid="cyber-abduction-logo">
           <div className="overflow-hidden rounded-full bg-black ring-1 ring-white/25" style={{ width: w, height: w }}>
-            <img src="/cyber-neon-logo.png" alt="" className="h-full w-full object-contain p-0.5" />
+            <img src="/cyber-neon-logo.webp" alt="" className="h-full w-full object-contain p-0.5" />
           </div>
         </div>
       )}
@@ -110,13 +110,13 @@ export function SaucerAbduction({ saucer, onActive }) {
 export function DragonHeist() {
   return (
     <LogoHeist
-      sprite="/dragon-claw2.png"
+      sprite="/dragon-claw2.webp"
       aspect={718 / 571}
       gripX={0.505}
       gripY={0.434}
       widthMult={2.4}
       cloneScale={1.25}
-      cloneSrc="/logo-ouroboros.png"
+      cloneSrc="/logo-ouroboros.webp"
       shadow="drop-shadow(0 8px 16px rgba(0,0,0,0.6))"
       testid="dragon-heist"
       heistKey="dragon"
@@ -129,12 +129,12 @@ export function DragonHeist() {
 export function ReaperHeist() {
   return (
     <LogoHeist
-      sprite="/skeleton-hands.png"
+      sprite="/skeleton-hands.webp"
       aspect={1264 / 848}
       gripX={0.5}
       gripY={0.65}
       widthMult={2.55}
-      cloneSrc="/logo-mark.png"
+      cloneSrc="/logo-mark.webp"
       shadow="drop-shadow(0 0 12px rgba(224,30,38,0.35)) drop-shadow(0 8px 16px rgba(0,0,0,0.7))"
       testid="reaper-heist"
       heistKey="grave"
@@ -156,7 +156,7 @@ export function GhostSnatchHeist() {
   const [phase, setPhase] = useState(0); // 1 materialize + linger, 2 vanish with the coin
   useEffect(() => {
     // Warm the sprite so his very first haunting doesn't pop in half-loaded.
-    { const im = new Image(); im.src = "/reaper-ghost-1.png"; }
+    { const im = new Image(); im.src = "/reaper-ghost-1.webp"; }
     const timers = [];
     let pending = null;
     let running = false;
@@ -212,7 +212,7 @@ export function GhostSnatchHeist() {
       <div className="absolute" style={{ left: cx - boxW * gripX, top: cy - boxH * gripY, width: boxW, height: boxH, animation: phase === 2 ? "ffGhostVanish 1s ease-in forwards" : undefined }}>
         <div className="h-full w-full" style={{ animation: "ffGhostHold 3.4s ease-in-out infinite" }}>
           <img
-            src="/reaper-ghost-1.png"
+            src="/reaper-ghost-1.webp"
             alt=""
             className="absolute inset-0 h-full w-full object-contain"
             style={{ opacity: 0, filter: "blur(0.4px) drop-shadow(0 0 16px rgba(190,208,235,0.45))", animation: phase >= 1 ? "ffGhostMaterialize 1.6s ease-out both" : undefined }}
@@ -221,7 +221,7 @@ export function GhostSnatchHeist() {
           {/* the coveted coin — rendered in FRONT so he appears behind it */}
           {phase >= 1 && (
             <div className="absolute overflow-hidden bg-black ring-1 ring-white/25" style={{ left: boxW * gripX - w / 2, top: boxH * gripY - w / 2, width: w, height: w, borderRadius: "9999px" }} data-testid="ghost-snatch-logo">
-              <img src="/logo-mark.png" alt="" className="h-full w-full scale-110 object-contain" style={{ borderRadius: "9999px" }} />
+              <img src="/logo-mark.webp" alt="" className="h-full w-full scale-110 object-contain" style={{ borderRadius: "9999px" }} />
             </div>
           )}
         </div>
@@ -307,7 +307,7 @@ export function TikiSpearHeist() {
       {/* the medallion POPPING like a balloon on the spear tip */}
       {pop && (<>
         <div className="absolute overflow-hidden bg-black ring-1 ring-white/25" style={{ left: cx - w / 2, top: cy - w / 2, width: w, height: w, borderRadius: "9999px", animation: "ffLogoPop 0.34s ease-in forwards" }} data-testid="spear-heist-logo-pop">
-          <img src="/logo-tiki.png" alt="" className="h-full w-full object-contain" style={{ borderRadius: "9999px" }} />
+          <img src="/logo-tiki.webp" alt="" className="h-full w-full object-contain" style={{ borderRadius: "9999px" }} />
         </div>
         <div className="absolute" style={{ left: cx, top: cy }} data-testid="spear-heist-burst">
           {Array.from({ length: 12 }, (_, i) => {
@@ -403,7 +403,7 @@ export function SteamSpringHeist() {
         </svg>
         {/* the watch face (brass-bezel medallion) dangling at the spring's end */}
         <div className="absolute overflow-hidden bg-black" style={{ left: -w / 2, top: springH - 2, width: w, height: w, borderRadius: "9999px", boxShadow: "0 0 0 3px #B98A44, 0 6px 14px rgba(0,0,0,0.55)", animation: stage === "fall" ? "ffLogoFallOff 0.95s cubic-bezier(0.4,0,0.9,0.6) forwards" : "none" }} data-testid="spring-heist-logo">
-          <img src="/logo-mark.png" alt="" className="h-full w-full scale-110 object-contain" style={{ borderRadius: "9999px" }} />
+          <img src="/logo-mark.webp" alt="" className="h-full w-full scale-110 object-contain" style={{ borderRadius: "9999px" }} />
         </div>
       </div>
     </div>
@@ -506,7 +506,7 @@ export function SteamPeekHeist() {
       {/* the medallion POPPING off + brass sparkle burst (one-shot at "pop") */}
       {stage === "pop" && (<>
         <div className="absolute overflow-hidden bg-black ring-1 ring-white/25" style={{ left: cx - w / 2, top: cy - w / 2, width: w, height: w, borderRadius: "9999px", animation: "ffLogoPop 0.4s ease-in forwards" }} data-testid="peek-heist-logo-pop">
-          <img src="/logo-mark.png" alt="" className="h-full w-full scale-110 object-contain" style={{ borderRadius: "9999px" }} />
+          <img src="/logo-mark.webp" alt="" className="h-full w-full scale-110 object-contain" style={{ borderRadius: "9999px" }} />
         </div>
         <div className="absolute" style={{ left: cx, top: cy }} data-testid="peek-heist-burst">
           {Array.from({ length: 10 }, (_, i) => {
@@ -673,7 +673,7 @@ export function SteamGearsHeist() {
         <div className="absolute inset-0" style={{ animation: stage === "collapse" ? "ffDoorFall 1.05s cubic-bezier(0.4,0,0.9,0.6) forwards" : "none" }}>
           <div className="absolute inset-0" style={{ transformStyle: "preserve-3d", transformOrigin: "0% 50%", animation: "ffLidOpen 0.9s cubic-bezier(0.34,1.56,0.64,1) forwards" }} data-testid="gears-heist-lid">
             <div className="absolute inset-0 overflow-hidden bg-black" style={{ borderRadius: "9999px", backfaceVisibility: "hidden", boxShadow: "0 0 0 2px #B98A44, 0 6px 14px rgba(0,0,0,0.55)" }}>
-              <img src="/logo-mark.png" alt="" className="h-full w-full scale-110 object-contain" style={{ borderRadius: "9999px" }} />
+              <img src="/logo-mark.webp" alt="" className="h-full w-full scale-110 object-contain" style={{ borderRadius: "9999px" }} />
             </div>
             <div className="absolute inset-0" style={{ borderRadius: "9999px", transform: "rotateY(180deg)", backfaceVisibility: "hidden", background: "radial-gradient(circle at 45% 40%, #C89A54, #8A6428 78%)", boxShadow: "0 0 0 2px #B98A44" }} />
           </div>
@@ -792,7 +792,7 @@ export function CoffeeSpillHeist() {
               animation: "ffLogoMelt 1.9s cubic-bezier(0.45,0,0.6,1) forwards",
             }}
           >
-            <img src="/logo-mark-light.png" alt="" className="h-full w-full scale-110 object-contain" style={{ borderRadius: "9999px" }} />
+            <img src="/logo-mark-light.webp" alt="" className="h-full w-full scale-110 object-contain" style={{ borderRadius: "9999px" }} />
           </div>
           {/* syrupy drips sliding off the melting face */}
           {Array.from({ length: 4 }, (_, i) => (
@@ -1007,7 +1007,7 @@ export function UnicornChargeHeist() {
       {/* the punted medallion, spinning away off the left edge */}
       {knock && (<>
         <div className="absolute overflow-hidden bg-black ring-2 ring-[#E6B23A]" style={{ left: cx - w / 2, top: cy - w / 2, width: w, height: w, borderRadius: "9999px", animation: "ffLogoKnockL 0.9s cubic-bezier(0.25,0.8,0.5,1) forwards" }} data-testid="unicorn-heist-logo">
-          <img src="/logo-mark.png" alt="" className="h-full w-full scale-110 object-contain" style={{ borderRadius: "9999px", filter: "hue-rotate(115deg) saturate(1.25) brightness(1.05)" }} />
+          <img src="/logo-mark.webp" alt="" className="h-full w-full scale-110 object-contain" style={{ borderRadius: "9999px", filter: "hue-rotate(115deg) saturate(1.25) brightness(1.05)" }} />
         </div>
         {/* fae sparkles bursting off the horn strike */}
         <div className="absolute" style={{ left: cx, top: cy }} data-testid="unicorn-heist-burst">
@@ -1047,7 +1047,7 @@ export function UnicornChargeHeist() {
  * a stop beside it, lights strobing... then the wreck tumbles out of the sky
  * and the unit peels off. First strike 35-60s after load, then every
  * 2.5-5 min (`ff:pursuit-heist` forces it, used for testing).
- * Prey art /cyber-car.png faces RIGHT (1264x848 box, visible car x 8.6-93.3%,
+ * Prey art /cyber-car.webp faces RIGHT (1264x848 box, visible car x 8.6-93.3%,
  * visual centre y ~49%); cruiser art 900x349 full-bleed, both facings. */
 export function HotPursuitHeist() {
   const witnessRef = useHeistWitness("pursuit");
@@ -1058,7 +1058,7 @@ export function HotPursuitHeist() {
   const [crash, setCrash] = useState(false);
   useEffect(() => {
     preloadHeistAudio(["/police-siren.mp3", "/logo-crash.mp3", "/tow-reverse-beep.wav"]);
-    ["/cyber-car.png", "/cyber-police.png", "/cyber-police-left.png", "/cyber-tow.png"].forEach((s) => { const im = new Image(); im.src = s; });
+    ["/cyber-car.webp", "/cyber-police.webp", "/cyber-police-left.webp", "/cyber-tow.webp"].forEach((s) => { const im = new Image(); im.src = s; });
     const timers = [];
     let pending = null;
     let running = false;
@@ -1171,7 +1171,7 @@ export function HotPursuitHeist() {
       {/* the medallion, punted clean off the left edge by the impact */}
       {crash && (<>
         <div className="absolute overflow-hidden bg-black ring-2 ring-[#22E0E0]" style={{ left: cx - w / 2, top: cy - w / 2, width: w, height: w, borderRadius: "9999px", animation: "ffLogoKnockL 0.95s cubic-bezier(0.25,0.8,0.5,1) forwards" }} data-testid="pursuit-heist-logo">
-          <img src="/logo-mark.png" alt="" className="h-full w-full scale-110 object-contain" style={{ borderRadius: "9999px" }} />
+          <img src="/logo-mark.webp" alt="" className="h-full w-full scale-110 object-contain" style={{ borderRadius: "9999px" }} />
         </div>
         {/* impact sparks: neon shrapnel off the crumpled nose */}
         <div className="absolute" style={{ left: cx, top: cy }} data-testid="pursuit-heist-burst">
@@ -1188,7 +1188,7 @@ export function HotPursuitHeist() {
       {/* the prey: flat out... then a hood ornament of the Fork·Fate header */}
       <div className="absolute left-0 top-0" style={{ transform: `translate(${px}px, ${py}px)`, transition: pTrans }} data-testid="pursuit-heist-prey">
         <div className="relative" style={{ width: PW, animation: variant === "fall" && ph >= 4 ? "ffCarTumble 1.05s cubic-bezier(0.5,0,0.85,0.6) forwards" : undefined, transform: variant === "tow" && ph >= 8 ? "rotate(-5deg)" : undefined, transformOrigin: "80% 60%", transition: "transform 0.5s ease" }}>
-          <img src="/cyber-car.png" alt="" className="block object-contain" style={{ width: PW, opacity: 0.95, transform: faceLeft ? "scaleX(-1)" : "none", animation: crash ? "ffCarSputter 0.5s linear infinite" : undefined, filter: "drop-shadow(0 0 10px rgba(34,224,224,0.55))" }} />
+          <img src="/cyber-car.webp" alt="" className="block object-contain" style={{ width: PW, opacity: 0.95, transform: faceLeft ? "scaleX(-1)" : "none", animation: crash ? "ffCarSputter 0.5s linear infinite" : undefined, filter: "drop-shadow(0 0 10px rgba(34,224,224,0.55))" }} />
           {/* smoke coughing off the crumpled nose */}
           {crash && [0, 1, 2].map((i) => (
             <span key={`smk-${i}`} className="absolute rounded-full" style={{ left: `${8 + i * 5}%`, top: "26%", width: PW * 0.11, height: PW * 0.11, background: "radial-gradient(circle, rgba(200,205,220,0.75), rgba(140,145,165,0.35) 55%, transparent 78%)", filter: "blur(2px)", animation: `ffPursuitSmoke 1.1s ease-out ${i * 0.36}s infinite` }} />
@@ -1204,7 +1204,7 @@ export function HotPursuitHeist() {
           {/* flashing blooms sitting exactly on the sprite's baked beacons */}
           <span className="pointer-events-none absolute rounded-full" style={{ left: lights.red, top: "-4%", width: "7%", aspectRatio: "1", background: "radial-gradient(circle, rgba(255,45,85,1) 30%, rgba(255,45,85,0) 70%)", boxShadow: "0 0 16px 8px rgba(255,45,85,0.95)", animation: "ffCopFlashA 0.55s steps(1,end) infinite" }} />
           <span className="pointer-events-none absolute rounded-full" style={{ left: lights.blue, top: "-3%", width: "7%", aspectRatio: "1", background: "radial-gradient(circle, rgba(64,120,255,1) 30%, rgba(64,120,255,0) 70%)", boxShadow: "0 0 16px 8px rgba(64,120,255,0.95)", animation: "ffCopFlashB 0.55s steps(1,end) infinite" }} />
-          <img src={faceLeft ? "/cyber-police-left.png" : "/cyber-police.png"} alt="" className="block w-full object-contain" style={{ opacity: 0.95, filter: "drop-shadow(0 0 8px rgba(120,150,255,0.45))" }} />
+          <img src={faceLeft ? "/cyber-police-left.webp" : "/cyber-police.webp"} alt="" className="block w-full object-contain" style={{ opacity: 0.95, filter: "drop-shadow(0 0 8px rgba(120,150,255,0.45))" }} />
         </div>
       </div>
       {/* the wrecker: rare tow cameo — cruises across, backs up beeping, hooks the smoking wreck, hauls it away */}
@@ -1213,7 +1213,7 @@ export function HotPursuitHeist() {
           <div className="relative" style={{ width: TW }}>
             {/* amber work beacon blinking on the cab roof */}
             <span className="pointer-events-none absolute rounded-full" style={{ left: "41%", top: "-3%", width: "5.5%", aspectRatio: "1", background: "radial-gradient(circle, rgba(255,190,60,1) 30%, rgba(255,190,60,0) 70%)", boxShadow: "0 0 14px 7px rgba(255,170,40,0.85)", animation: "ffCopFlashA 0.8s steps(1,end) infinite" }} />
-            <img src="/cyber-tow.png" alt="" className="block w-full object-contain" style={{ opacity: 0.97, filter: "drop-shadow(0 0 10px rgba(34,224,224,0.45))" }} />
+            <img src="/cyber-tow.webp" alt="" className="block w-full object-contain" style={{ opacity: 0.97, filter: "drop-shadow(0 0 10px rgba(34,224,224,0.45))" }} />
             {/* reverse lamp: white blink at the boom-side rear while backing up beeping */}
             {ph === 7 && (
               <span className="pointer-events-none absolute rounded-full" style={{ left: "92%", top: "42%", width: "5%", aspectRatio: "1", background: "radial-gradient(circle, rgba(255,255,255,1) 30%, rgba(255,255,255,0) 70%)", boxShadow: "0 0 14px 7px rgba(255,255,255,0.8)", animation: "ffCopFlashA 0.7s steps(1,end) infinite" }} data-testid="tow-reverse-lamp" />

@@ -108,14 +108,14 @@ export function MelonSmash({ onDone }) {
           data-testid="melon-fruit"
         >
           <img
-            src="/season-summer-melon-whole.png"
+            src="/season-summer-melon-whole.webp"
             alt=""
             className="relative w-full select-none object-contain transition-opacity duration-300"
             style={{ opacity: split ? 0 : 1, filter: "drop-shadow(0 10px 18px rgba(0,0,0,0.5))" }}
             draggable={false}
           />
           <img
-            src="/season-summer-melon-split.png"
+            src="/season-summer-melon-split.webp"
             alt=""
             className="absolute bottom-0 left-1/2 w-[96%] -translate-x-1/2 select-none object-contain transition-opacity duration-300"
             style={{ opacity: split ? 1 : 0, filter: "drop-shadow(0 10px 18px rgba(0,0,0,0.5))" }}

@@ -15,7 +15,7 @@ export const RealmLayers = ({ theme, seasonCfg, ambCfg, heistEpoch }) => (
       <div
         className="pointer-events-none fixed inset-0 z-0 select-none bg-cover bg-center"
         data-testid="cafe-bg-light"
-        style={{ backgroundImage: "url('/cafe-bg-light.png')", opacity: 0.28 }}
+        style={{ backgroundImage: "url('/cafe-bg-light.webp')", opacity: 0.28 }}
       />
     )}
     {/* Coffee Shop ambience: dust motes drifting in warm café light */}

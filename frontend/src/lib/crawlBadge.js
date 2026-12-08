@@ -3,7 +3,7 @@
  * Dark theme renders the cinematic reaper reward card; light/seasonal themes
  * render a clean horizontal (or vertical story) certificate card.
  */
-export const REAPER_SRC = "/reaper-award.png";
+export const REAPER_SRC = "/reaper-award.webp";
 
 export function loadImage(src) {
   return new Promise((resolve, reject) => {
@@ -137,7 +137,7 @@ export async function buildBadge({ name, crew, label, photo, story = false, ligh
     ? { bg1: "#F8F2E7", bg2: "#EDE2CF", panel: "#FFFFFF", panelStroke: "#E7DCC7", ink: "#2A2118", accent: "#4F6F47", muted: "#8A7C68", line: "#E4D9C4", box: "#F1EADB", boxInk: "#B9AC95" }
     : { bg1: "#1C0406", bg2: "#070707", panel: "#141414", panelStroke: "rgba(224,30,38,0.35)", ink: "#FFFFFF", accent: "#E01E26", muted: "#B9BEC4", line: "rgba(224,30,38,0.45)", box: "#141414", boxInk: "#5A5A5A" };
   if (light && accent) { P.accent = accent; P.line = accent; P.panelStroke = "#E7DCC7"; }
-  const logoSrc = light ? "/logo-mark-light.png" : "/logo-mark.png";
+  const logoSrc = light ? "/logo-mark-light.webp" : "/logo-mark.webp";
 
   const W = story ? 1080 : 1600;
   const H = story ? 1920 : 900;

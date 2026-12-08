@@ -106,7 +106,7 @@ export default function PassportBookReveal({ open, awardUrl, code, holderName, o
                   <div className="flex flex-col items-center gap-2 text-center">
                     <span className="font-sans text-[9px] font-bold uppercase tracking-[0.35em] text-[#C79A5B]">Fork · Fate</span>
                     <img
-                      src="/logo-crest-gold.png"
+                      src="/logo-crest-gold.webp"
                       alt=""
                       data-testid="passport-cover-crest"
                       className="h-20 w-20 drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]"

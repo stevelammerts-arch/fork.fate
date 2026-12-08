@@ -37,7 +37,7 @@ function makeRattler() {
 function TikiMug() {
   return (
     <img
-      src="/tiki-mug.png"
+      src="/tiki-mug.webp"
       alt=""
       className="h-56 w-auto select-none object-contain"
       style={{ filter: "drop-shadow(0 10px 18px rgba(0,0,0,0.55))" }}

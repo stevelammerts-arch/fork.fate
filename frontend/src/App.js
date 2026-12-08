@@ -71,7 +71,7 @@ function App() {
         </Routes>
       </BrowserRouter>
       {/* bottom placement keeps toasts clear of the home quick-tabs strip */}
-      <Toaster position="bottom-center" richColors offset={20} mobileOffset={20} swipeDirections={["left", "right", "top", "bottom"]} />
+      <Toaster position="bottom-center" richColors offset={20} mobileOffset={{ bottom: "calc(20px + env(safe-area-inset-bottom, 0px))" }} swipeDirections={["left", "right", "top", "bottom"]} />
       <InstallHelper />
       </LangProvider>
     </div>

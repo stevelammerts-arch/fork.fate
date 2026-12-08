@@ -72,7 +72,7 @@ function CardBack({ light, seasonItem, theme, golden }) {
   if (light) {
     return (
       <div className="absolute inset-0 bg-[#F5F0E6]" data-testid="card-back">
-        <img src="/card-back-light.png" alt="" className="h-full w-full object-cover" />
+        <img src="/card-back-light.webp" alt="" className="h-full w-full object-cover" />
       </div>
     );
   }
@@ -81,7 +81,7 @@ function CardBack({ light, seasonItem, theme, golden }) {
       <div className="absolute inset-0 grid place-items-center overflow-hidden bg-[#080B18]" data-testid="card-back">
         <div className="absolute inset-0" style={{ background: "radial-gradient(circle at 50% 46%, rgba(34,224,224,0.20), rgba(0,0,0,0) 66%)" }} />
         <div className="absolute inset-2 rounded-xl border border-[#22E0E0]/60" style={{ boxShadow: "inset 0 0 14px rgba(34,224,224,0.45)" }} />
-        <img src="/cyber-spinner-suv.png" alt="" className="w-[84%] object-contain" style={{ filter: "drop-shadow(0 0 10px rgba(34,224,224,0.8)) drop-shadow(0 0 20px rgba(199,125,255,0.55))" }} />
+        <img src="/cyber-spinner-suv.webp" alt="" className="w-[84%] object-contain" style={{ filter: "drop-shadow(0 0 10px rgba(34,224,224,0.8)) drop-shadow(0 0 20px rgba(199,125,255,0.55))" }} />
         <span className="absolute bottom-4 font-sans text-[8px] font-bold uppercase tracking-[0.45em] text-[#FF6FCB]" style={{ textShadow: "0 0 8px rgba(255,47,176,0.7)" }}>Neon Nights</span>
       </div>
     );
@@ -93,7 +93,7 @@ function CardBack({ light, seasonItem, theme, golden }) {
         <div className="absolute inset-2 rounded-xl border" style={{ borderColor: `${accent}88` }} />
         <div className="absolute inset-[10px] rounded-lg border" style={{ borderColor: `${accent}33` }} />
         <div className="absolute inset-0" style={{ background: "radial-gradient(circle at 50% 45%, rgba(240,162,78,0.18), rgba(0,0,0,0) 62%)" }} />
-        <img src="/tiki-guy-card.png" alt="" className="h-3/4 w-auto max-w-[78%] object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.65)]" />
+        <img src="/tiki-guy-card.webp" alt="" className="h-3/4 w-auto max-w-[78%] object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.65)]" />
       </div>
     );
   }
@@ -122,7 +122,7 @@ function CardBack({ light, seasonItem, theme, golden }) {
     return (
       <div className="absolute inset-0 grid place-items-center overflow-hidden bg-[#0E0906]" data-testid="card-back">
         <div className="absolute inset-0" style={{ background: "radial-gradient(circle at 50% 44%, rgba(230,178,58,0.22), rgba(0,0,0,0) 62%)" }} />
-        <img src="/logo-ouroboros.png" alt="" className="h-3/4 w-auto max-w-[82%] object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.7)]" />
+        <img src="/logo-ouroboros.webp" alt="" className="h-3/4 w-auto max-w-[82%] object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.7)]" />
         <div className="absolute inset-2 rounded-xl border" style={{ borderColor: `${gold}99`, boxShadow: "inset 0 0 12px rgba(230,178,58,0.3)" }} />
         <div className="absolute inset-[10px] rounded-lg border" style={{ borderColor: `${gold}40` }} />
         <span className="absolute bottom-4 font-serif text-[9px] uppercase tracking-[0.4em]" style={{ color: gold }}>Fork · Fate</span>
@@ -134,7 +134,7 @@ function CardBack({ light, seasonItem, theme, golden }) {
     return (
       <div className="absolute inset-0 grid place-items-center overflow-hidden bg-[#0A1C11]" data-testid="card-back">
         <div className="absolute inset-0" style={{ background: "radial-gradient(circle at 50% 44%, rgba(94,224,168,0.2), rgba(0,0,0,0) 62%)" }} />
-        <img src="/fairy-mushroom.png" alt="" className="h-3/4 w-auto max-w-[78%] object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.6)]" />
+        <img src="/fairy-mushroom.webp" alt="" className="h-3/4 w-auto max-w-[78%] object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.6)]" />
         <div className="absolute inset-2 rounded-xl border" style={{ borderColor: `${green}99`, boxShadow: "inset 0 0 12px rgba(94,224,168,0.3)" }} />
         <div className="absolute inset-[10px] rounded-lg border" style={{ borderColor: `${green}40` }} />
         <span className="absolute bottom-4 font-serif text-[9px] uppercase tracking-[0.4em]" style={{ color: green }}>Fairy Gully</span>
@@ -224,7 +224,7 @@ export function ShufflingDeck({ cards, flash, landed, light, theme, season, seas
                 data-testid="skeleton-hands-overlay"
               >
                 <motion.img
-                  src="/skeleton-hand.png"
+                  src="/skeleton-hand.webp"
                   alt=""
                   className="w-[310px] max-w-none select-none drop-shadow-2xl"
                   initial={{ scale: 1.15 }}
@@ -265,7 +265,7 @@ export function ShufflingDeck({ cards, flash, landed, light, theme, season, seas
                 data-testid={layer.key === "claw-front" ? "dragon-claw-overlay" : "dragon-claw-overlay-behind"}
               >
                 <motion.img
-                  src="/dragon-claw.png"
+                  src="/dragon-claw.webp"
                   alt=""
                   className="w-[323px] max-w-none select-none"
                   style={{

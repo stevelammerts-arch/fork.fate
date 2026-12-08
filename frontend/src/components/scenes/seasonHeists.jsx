@@ -86,7 +86,7 @@ export function SummerBallHeist() {
       {/* the bonked medallion tumbling away */}
       {knock && (
         <div className="absolute overflow-hidden bg-[#F5F0E6] ring-1 ring-[#E4E4E7]" style={{ left: cx - w / 2, top: cy - w / 2, width: w, height: w, borderRadius: "9999px", animation: "ffLogoKnock 0.9s cubic-bezier(0.25,0.8,0.5,1) forwards" }} data-testid="ball-heist-logo">
-          <img src="/logo-mark-light.png" alt="" className="h-full w-full scale-110 object-contain" style={{ borderRadius: "9999px" }} />
+          <img src="/logo-mark-light.webp" alt="" className="h-full w-full scale-110 object-contain" style={{ borderRadius: "9999px" }} />
         </div>
       )}
       <div className="absolute left-0 top-0" style={{ transform: `translate(${x - ballW / 2}px, ${y - ballW / 2}px)`, transition: trans }}>
@@ -211,7 +211,7 @@ export function SummerGullHeist() {
               <img src="/summer-gull-fly-2.png" alt="" className="absolute inset-0 h-full w-full object-contain" style={{ filter: "drop-shadow(0 4px 10px rgba(0,0,0,0.25))", animation: "ffWingB 0.42s steps(1,end) infinite" }} />
             </div>
             <div className="absolute overflow-hidden bg-[#F5F0E6] ring-1 ring-[#E4E4E7]" style={{ left: -w / 2, top: -w * 0.22, width: w, height: w, borderRadius: "9999px" }}>
-              <img src="/logo-mark-light.png" alt="" className="h-full w-full scale-110 object-contain" style={{ borderRadius: "9999px" }} />
+              <img src="/logo-mark-light.webp" alt="" className="h-full w-full scale-110 object-contain" style={{ borderRadius: "9999px" }} />
             </div>
           </div>
         </div>
@@ -363,7 +363,7 @@ export function SummerCrabHeist() {
           {/* the hoisted medallion riding overhead in his claws */}
           {(phase === 2 || phase === 3) && (
             <div className="absolute overflow-hidden bg-[#F5F0E6] ring-1 ring-[#E4E4E7]" style={{ left: crabW / 2 - w / 2, top: -(w * 0.92), width: w, height: w, borderRadius: "9999px", animation: "ffCrabHoist 0.5s cubic-bezier(0.34,1.56,0.64,1)" }} data-testid="crab-heist-logo">
-              <img src="/logo-mark-light.png" alt="" className="h-full w-full scale-110 object-contain" style={{ borderRadius: "9999px" }} />
+              <img src="/logo-mark-light.webp" alt="" className="h-full w-full scale-110 object-contain" style={{ borderRadius: "9999px" }} />
             </div>
           )}
           <img src="/summer-crab.png" alt="" className="absolute inset-0 h-full w-full object-contain" style={{ filter: "drop-shadow(0 4px 8px rgba(0,0,0,0.28))" }} />
@@ -391,7 +391,7 @@ export function SnowmanHeist() {
   const [knock, setKnock] = useState(false); // the bonked-away medallion clone
   useEffect(() => {
     // Warm the sprites so the very first strike doesn't pop in half-loaded.
-    ["/snowman-body.png", "/snowman-head.png", "/snowman-head-wink.png"].forEach((s) => { const im = new Image(); im.src = s; });
+    ["/snowman-body.webp", "/snowman-head.png", "/snowman-head-wink.png"].forEach((s) => { const im = new Image(); im.src = s; });
     const timers = [];
     let pending = null;
     let running = false;
@@ -486,7 +486,7 @@ export function SnowmanHeist() {
       {/* the bonked medallion tumbling away downwind (left) */}
       {knock && (
         <div className="absolute overflow-hidden bg-[#F5F0E6] ring-1 ring-[#E4E4E7]" style={{ left: cx - w / 2, top: cy - w / 2, width: w, height: w, borderRadius: "9999px", animation: "ffLogoKnockL 0.9s cubic-bezier(0.25,0.8,0.5,1) forwards" }} data-testid="snowman-heist-logo">
-          <img src="/logo-mark-light.png" alt="" className="h-full w-full scale-110 object-contain" style={{ borderRadius: "9999px" }} />
+          <img src="/logo-mark-light.webp" alt="" className="h-full w-full scale-110 object-contain" style={{ borderRadius: "9999px" }} />
         </div>
       )}
       {/* impact flurry as the head takes the perch */}
@@ -503,7 +503,7 @@ export function SnowmanHeist() {
       )}
       {/* the headless body, waiting patiently on the right */}
       <div className="absolute" style={{ left: bodyLeft, top: bodyTop, width: bodyW, height: bodyH, transform: `translateX(${bodyX}px)`, transition: phase === 1 ? "transform 0.9s cubic-bezier(0.25,0.9,0.35,1)" : phase === 4 ? "transform 0.9s cubic-bezier(0.5,0.05,0.85,0.5)" : "none" }} data-testid="snowman-body">
-        <img src="/snowman-body.png" alt="" className="h-full w-full object-contain" style={{ transformOrigin: "50% 100%", animation: phase === 2 ? "ffSnowLean 0.6s ease-in-out" : undefined, filter: "drop-shadow(0 4px 10px rgba(30,60,90,0.35))" }} />
+        <img src="/snowman-body.webp" alt="" className="h-full w-full object-contain" style={{ transformOrigin: "50% 100%", animation: phase === 2 ? "ffSnowLean 0.6s ease-in-out" : undefined, filter: "drop-shadow(0 4px 10px rgba(30,60,90,0.35))" }} />
       </div>
       {/* the head: smiling through the whole ordeal */}
       <div className="absolute" style={{ left: 0, top: 0, width: headW, height: headH, transform: `translate(${hcx - headW / 2}px, ${hcy - headH / 2}px) rotate(${hrot}deg)`, transition: headTrans }} data-testid="snowman-head">
@@ -530,7 +530,7 @@ export function OwlHeist() {
   const [phase, setPhase] = useState(0);  // 1 dive down-left, 2 swoop up to the logo, 3 the clamp beat, 4 carries it off
   useEffect(() => {
     // Warm the sprite so the very first strike doesn't pop in half-loaded.
-    { const im = new Image(); im.src = "/owl-fly-1.png"; }
+    { const im = new Image(); im.src = "/owl-fly-1.webp"; }
     const timers = [];
     let pending = null;
     let running = false;
@@ -546,7 +546,7 @@ export function OwlHeist() {
         const medCs = getComputedStyle(med);
         setRun({
           cx: r.x + r.width / 2, cy: r.y + r.height / 2, w: r.width,
-          src: (medImg && medImg.getAttribute("src")) || "/logo-mark.png",
+          src: (medImg && medImg.getAttribute("src")) || "/logo-mark.webp",
           bg: medCs.backgroundColor,
           imgFilter: medImg ? getComputedStyle(medImg).filter : "none",
         });
@@ -612,7 +612,7 @@ export function OwlHeist() {
               <img src={src} alt="" className="h-full w-full scale-110 object-contain" style={{ borderRadius: "9999px", filter: imgFilter }} />
             </div>
           )}
-          <img src="/owl-fly-1.png" alt="" className="absolute inset-0 h-full w-full object-contain" style={{ animation: "ffOwlGlide 1.3s ease-in-out infinite", rotate: phase === 1 ? "16deg" : phase === 2 ? "-11deg" : phase === 4 ? "7deg" : "0deg", transition: "rotate 0.7s ease-in-out" }} />
+          <img src="/owl-fly-1.webp" alt="" className="absolute inset-0 h-full w-full object-contain" style={{ animation: "ffOwlGlide 1.3s ease-in-out infinite", rotate: phase === 1 ? "16deg" : phase === 2 ? "-11deg" : phase === 4 ? "7deg" : "0deg", transition: "rotate 0.7s ease-in-out" }} />
         </div>
       </div>
     </div>
@@ -710,7 +710,7 @@ export function SpringPetalHeist() {
       {/* the medallion knocked clean off the screen, riding the gust */}
       {phase === 2 && (
         <div className="absolute overflow-hidden bg-[#F5F0E6] ring-1 ring-[#E4E4E7]" style={{ left: cx - w / 2, top: cy - w / 2, width: w, height: w, borderRadius: "9999px", animation: "ffLogoKnockL 0.95s cubic-bezier(0.3,0.4,0.5,1) forwards" }} data-testid="petal-heist-logo">
-          <img src="/logo-mark-light.png" alt="" className="h-full w-full scale-110 object-contain" style={{ borderRadius: "9999px" }} />
+          <img src="/logo-mark-light.webp" alt="" className="h-full w-full scale-110 object-contain" style={{ borderRadius: "9999px" }} />
         </div>
       )}
     </div>
@@ -791,7 +791,7 @@ export function CardinalTipHeist() {
           data-testid="cardinal-heist-logo"
         >
           <div className="h-full w-full overflow-hidden bg-[#F5F0E6] ring-1 ring-[#E4E4E7]" style={{ borderRadius: "9999px" }}>
-            <img src="/logo-mark-light.png" alt="" className="h-full w-full scale-110 object-contain" style={{ borderRadius: "9999px" }} />
+            <img src="/logo-mark-light.webp" alt="" className="h-full w-full scale-110 object-contain" style={{ borderRadius: "9999px" }} />
           </div>
         </div>
       )}
@@ -923,7 +923,7 @@ export function WinterStashHeist() {
       {/* the medallion blasted off its perch by the nut avalanche */}
       {burst && run && (
         <div className="absolute overflow-hidden bg-black ring-2 ring-[#B5651D]" style={{ left: cx - w / 2, top: cy - w / 2, width: w, height: w, borderRadius: "9999px", animation: "ffLogoBlownUp 1.4s cubic-bezier(0.3,0.6,0.6,1) forwards" }} data-testid="stash-heist-logo">
-          <img src="/logo-mark.png" alt="" className="h-full w-full scale-110 object-contain" style={{ borderRadius: "9999px" }} />
+          <img src="/logo-mark.webp" alt="" className="h-full w-full scale-110 object-contain" style={{ borderRadius: "9999px" }} />
         </div>
       )}
       {/* the entire hidden cache tumbles all the way down to the ground */}

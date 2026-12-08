@@ -35,7 +35,7 @@ function VolcanoArt({ heat }) {
   return (
     <div className="relative">
       <img
-        src="/tiki-volcano.png"
+        src="/tiki-volcano.webp"
         alt=""
         className="h-52 w-auto max-w-[20rem] select-none object-contain"
         style={{ filter: `brightness(${0.9 + heat * 0.3}) drop-shadow(0 8px 16px rgba(0,0,0,0.6))` }}

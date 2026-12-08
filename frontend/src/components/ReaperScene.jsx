@@ -38,7 +38,7 @@ export function ReaperScene() {
       <div className="ff-theme-scene pointer-events-none fixed inset-0 z-0 select-none overflow-hidden" data-testid="reaper-ambiance">
         <div className="ff-night-sky" />
         <motion.div className="ff-moon" data-testid="reaper-moon" style={{ x: moonX, y: moonY }}>
-          <img src="/reaper-moon.png" alt="" aria-hidden="true" className="ff-moon-img" />
+          <img src="/reaper-moon.webp" alt="" aria-hidden="true" className="ff-moon-img" />
           <div className="ff-moon-clouds">
             <div className="ff-moon-cloud ff-moon-cloud-1" />
             <div className="ff-moon-cloud ff-moon-cloud-2" />
@@ -54,7 +54,7 @@ export function ReaperScene() {
           <path d="M48 0 L56 58 L42 88 L58 150 L44 178 L60 244 L50 300 M58 150 L74 196" />
         </svg>
         <img
-          src="/reaper-cemetery.png"
+          src="/reaper-cemetery.webp"
           alt=""
           aria-hidden="true"
           data-testid="reaper-cemetery"
@@ -111,7 +111,7 @@ export function ReaperScene() {
           transition={{ skewX: { duration: 5.5, repeat: Infinity, ease: "easeInOut", delay: 1.4 } }}
         >
         <motion.img
-          src="/reaper.png"
+          src="/reaper.webp"
           alt=""
           aria-hidden="true"
           data-testid="reaper-bg"

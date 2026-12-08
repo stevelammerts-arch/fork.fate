@@ -75,24 +75,24 @@ export const SEASONS = {
   fall: {
     grad: "linear-gradient(180deg,#120E16 0%,#1B1319 45%,#221812 100%)",
     darkForest: true,
-    tree: "/fall-tree.png", treeOpacity: 0.9, treeH: "h-[60svh] sm:h-[150vh] z-[2] object-bottom sm:max-w-none", ground: "/fall-ground.png", groundH: "h-[34vh]", groundOpacity: 0.9, decorRight: "/fall-jackolanterns.png", decorRightGlow: true, decorRightOpacity: 0.85, decorRightZ: "z-[3]", scarecrow: "/fall-scarecrow.png", groundPumpkins: true, squirrel: "/fall-squirrel.png",
-    items: ["/leaf-red.png", "/leaf-orange.png", "/leaf-yellow.png", "/leaf-brown.png"], falling: true, hint: "#FF9E4A",
+    tree: "/fall-tree.webp", treeOpacity: 0.9, treeH: "h-[60svh] sm:h-[150vh] z-[2] object-bottom sm:max-w-none", ground: "/fall-ground.webp", groundH: "h-[34vh]", groundOpacity: 0.9, decorRight: "/fall-jackolanterns.webp", decorRightGlow: true, decorRightOpacity: 0.85, decorRightZ: "z-[3]", scarecrow: "/fall-scarecrow.webp", groundPumpkins: true, squirrel: "/fall-squirrel.png",
+    items: ["/leaf-red.webp", "/leaf-orange.webp", "/leaf-yellow.webp", "/leaf-brown.webp"], falling: true, hint: "#FF9E4A",
   },
   winter: {
     grad: "linear-gradient(180deg,#EAF3FA 0%,#DCEAF5 55%,#CFE0EE 100%)",
-    tree: "/winter-tree.png", treeSide: "left", treeFlip: true, treeZ: "z-[2]",
-    decorRight: "/winter-decor.png", decorRightBig: true, decorRightPos: "right-[-10%] sm:right-[-5%]", santa: "/santa-sleigh.png", chimney: { left: "58.5%", top: "16%" }, cardinal: "/winter-cardinal.png", snowmanArm: "/winter-arm.png",
+    tree: "/winter-tree.webp", treeSide: "left", treeFlip: true, treeZ: "z-[2]",
+    decorRight: "/winter-decor.webp", decorRightBig: true, decorRightPos: "right-[-10%] sm:right-[-5%]", santa: "/santa-sleigh.webp", chimney: { left: "58.5%", top: "16%" }, cardinal: "/winter-cardinal.png", snowmanArm: "/winter-arm.png",
     gustSnow: true, hint: "#2E77A6",
   },
   spring: {
     grad: "linear-gradient(180deg,#CDE8F8 0%,#D9EEFA 55%,#FBEFF5 82%,#EFF7E6 100%)",
-    tree: "/spring-tree.png", treeBig: true, ground: "/spring-ground2.png", decorLeft: "/spring-decor.png", decorLeftBig: true, rabbits: "/spring-rabbit.png",
-    items: ["/blossom-pink.png", "/blossom-white.png", "/petal-pink.png"], falling: true, petalFeather: true, hint: "#D46A9F",
+    tree: "/spring-tree.webp", treeBig: true, ground: "/spring-ground2.webp", decorLeft: "/spring-decor.webp", decorLeftBig: true, rabbits: "/spring-rabbit.png",
+    items: ["/blossom-pink.webp", "/blossom-white.webp", "/petal-pink.png"], falling: true, petalFeather: true, hint: "#D46A9F",
   },
   summer: {
     grad: "linear-gradient(180deg,#8FC4E8 0%,#A9D3EC 26%,#F7D9A8 40%,#FFBE7D 45%,#5FB8D9 62%,#F7E3B0 62%,#EDD49B 100%)",
-    tree: "/summer-tree.png", treeH: "h-[60svh] sm:h-[92vh] z-[3]", treeOpacity: 0.92, ocean: true, decorLeft: "/summer-decor.png", decorLeftBig: true, decorLeftW: "w-[50vw] max-w-none sm:w-[46vw]", decorLeftOpacity: 0.92, decorLeftZ: "z-[3]", birds: "/summer-seagull.png",
-    items: ["/summer-sun.png", "/summer-ball.png", "/summer-icecream.png"], falling: false, hint: "#E07E17", crabs: "/summer-crab.png", coconut: "/summer-coconut.png", sunHorizon: true,
+    tree: "/summer-tree.webp", treeH: "h-[60svh] sm:h-[92vh] z-[3]", treeOpacity: 0.92, ocean: true, decorLeft: "/summer-decor.webp", decorLeftBig: true, decorLeftW: "w-[50vw] max-w-none sm:w-[46vw]", decorLeftOpacity: 0.92, decorLeftZ: "z-[3]", birds: "/summer-seagull.webp",
+    items: ["/summer-sun.webp", "/summer-ball.png", "/summer-icecream.webp"], falling: false, hint: "#E07E17", crabs: "/summer-crab.png", coconut: "/summer-coconut.png", sunHorizon: true,
   },
 };
 
@@ -172,7 +172,7 @@ export function SeasonScene({ theme, cfg, heistEpoch = 0 }) {
   };
   useEffect(() => {
     if (theme !== "winter") return;
-    ["/winter-decor-headless.png", "/winter-snowman-head.png"].forEach((s) => { const i = new Image(); i.src = s; });
+    ["/winter-decor-headless.webp", "/winter-snowman-head.png"].forEach((s) => { const i = new Image(); i.src = s; });
   }, [theme]);
   // The little ground squirrel chatters now and then (soft, respects mute).
   // `ff:squirrel-chatter` forces one for testing.
@@ -198,8 +198,8 @@ export function SeasonScene({ theme, cfg, heistEpoch = 0 }) {
       <div className="absolute inset-0" style={{ background: cfg.grad }} />
       {cfg.darkForest && (<>
         {/* moonlit woods: portrait art in portrait, panorama in landscape */}
-        <img src="/fall-forest-dark.png" alt="" className="ff-forest-p absolute inset-0 h-full w-full object-cover object-bottom" data-testid="fall-forest-portrait" />
-        <img src="/fall-forest-dark-wide.png" alt="" className="ff-forest-l absolute inset-0 h-full w-full object-cover object-bottom" data-testid="fall-forest-landscape" />
+        <img src="/fall-forest-dark.webp" alt="" className="ff-forest-p absolute inset-0 h-full w-full object-cover object-bottom" data-testid="fall-forest-portrait" />
+        <img src="/fall-forest-dark-wide.webp" alt="" className="ff-forest-l absolute inset-0 h-full w-full object-cover object-bottom" data-testid="fall-forest-landscape" />
         <ForestEyes eyes={FOREST_EYES_P} cls="ff-forest-p" />
         <ForestEyes eyes={FOREST_EYES_L} cls="ff-forest-l" />
       </>)}
@@ -283,7 +283,7 @@ export function SeasonScene({ theme, cfg, heistEpoch = 0 }) {
       )}
       {cfg.decorRight && (cfg.chimney ? (
         <div className={`absolute bottom-0 ${cfg.decorRightPos || "right-[3%]"} ${cfg.decorRightBig ? "w-[92vw] max-w-none sm:w-[48vw]" : "w-[36vw] max-w-md sm:w-[24vw]"}`} style={{ aspectRatio: "1264 / 848" }} data-testid="winter-cabin">
-          <img src={headFall ? "/winter-decor-headless.png" : cfg.decorRight} alt="" className="absolute inset-0 h-full w-full object-contain opacity-[0.32]" />
+          <img src={headFall ? "/winter-decor-headless.webp" : cfg.decorRight} alt="" className="absolute inset-0 h-full w-full object-contain opacity-[0.32]" />
           {CHIMNEY_SMOKE.map((s, i) => (
             <span key={`smoke-${i}`} className="ff-chimney-smoke" style={{ left: cfg.chimney.left, top: cfg.chimney.top, width: s.size, height: s.size, marginTop: -s.size, "--drift": `${s.drift}px`, animationDuration: `${s.dur}s`, animationDelay: `${s.delay}s` }} />
           ))}
@@ -339,8 +339,8 @@ export function SeasonScene({ theme, cfg, heistEpoch = 0 }) {
         <div className="absolute bottom-0 left-[-8%] z-[2] h-[62svh] sm:left-[3%] sm:h-[100vh]" style={{ aspectRatio: "766 / 1585" }} data-testid="fall-scarecrow">
           <img src={cfg.scarecrow} alt="" className="h-full w-full object-contain opacity-[0.85]" style={{ animation: "ffScareBaseHide 52s linear infinite" }} />
           {/* 3-frame wave: arm lifts halfway, waves fully, settles back down */}
-          <img src="/fall-scarecrow-mid.png" alt="" className="absolute inset-0 h-full w-full object-contain opacity-0" style={{ animation: "ffScareMid 52s linear infinite" }} data-testid="fall-scarecrow-mid" />
-          <img src="/fall-scarecrow-wave.png" alt="" className="absolute inset-0 h-full w-full object-contain opacity-0" style={{ animation: "ffScareWave 52s linear infinite" }} data-testid="fall-scarecrow-wave" />
+          <img src="/fall-scarecrow-mid.webp" alt="" className="absolute inset-0 h-full w-full object-contain opacity-0" style={{ animation: "ffScareMid 52s linear infinite" }} data-testid="fall-scarecrow-mid" />
+          <img src="/fall-scarecrow-wave.webp" alt="" className="absolute inset-0 h-full w-full object-contain opacity-0" style={{ animation: "ffScareWave 52s linear infinite" }} data-testid="fall-scarecrow-wave" />
           {/* raven visits the scarecrow's crossbar tip now and then */}
           <div className="absolute w-[26%]" style={{ left: "1%", top: "7.5%", animation: "ffRavenVisit 44s linear infinite", opacity: 0 }} data-testid="fall-raven">
             <img src="/reaper-raven-fly.png" alt="" className="w-full" style={{ animation: "ffRavenFlyShow 44s linear infinite, ffCardinalFlap 0.26s ease-in-out infinite alternate", transformOrigin: "50% 60%" }} />
@@ -350,7 +350,7 @@ export function SeasonScene({ theme, cfg, heistEpoch = 0 }) {
           <span className="absolute rounded-full" style={{ left: "67.6%", top: "16.3%", width: "6%", height: "3%", background: "radial-gradient(circle, rgba(255,55,30,1), rgba(255,20,0,0.5) 45%, rgba(255,0,0,0) 72%)", filter: "blur(1px)", animation: "ffEyeFlash 5s ease-in-out infinite" }} />
         </div>
       )}
-      {cfg.groundPumpkins && <img src="/fall-pumpkins-mid.png" alt="" className="absolute bottom-0 left-1/2 z-[3] w-[35vw] max-w-none -translate-x-1/2 object-contain opacity-[0.72] sm:w-[21vw]" style={{ animation: "ffGlow 3.4s ease-in-out infinite" }} />}
+      {cfg.groundPumpkins && <img src="/fall-pumpkins-mid.webp" alt="" className="absolute bottom-0 left-1/2 z-[3] w-[35vw] max-w-none -translate-x-1/2 object-contain opacity-[0.72] sm:w-[21vw]" style={{ animation: "ffGlow 3.4s ease-in-out infinite" }} />}
       {cfg.squirrel && (
         <div className="pointer-events-auto absolute bottom-[1.5%] left-[20%] z-[4] cursor-pointer" data-egg="1" onPointerDown={() => { foundSecret("squirrel"); window.dispatchEvent(new Event("ff:squirrel-chatter")); }} style={{ animation: "ffSquirrelDart 14s linear infinite" }} data-testid="fall-squirrel">
           <img src="/fall-acorn.png" alt="" className="absolute -right-2 bottom-0 w-4 opacity-0" style={{ animation: "ffAcornShow 14s linear infinite" }} data-testid="fall-acorn" />

@@ -45,7 +45,7 @@ export default function Leaderboard() {
       <header className="relative z-10 border-b border-[#1E1E1E] bg-[#0E0E0E]/80 backdrop-blur-xl">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4">
           <Link to="/" className="flex items-center gap-2" data-testid="leaderboard-home-link">
-            <img src="/logo-mark.png" alt="Fork·Fate" className="h-10 w-10 scale-110 object-contain" />
+            <img src="/logo-mark.webp" alt="Fork·Fate" className="h-10 w-10 scale-110 object-contain" />
             <span className="font-serif text-2xl font-semibold">Fork·Fate</span>
           </Link>
           <Link

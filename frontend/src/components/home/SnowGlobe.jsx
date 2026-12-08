@@ -105,7 +105,7 @@ export function SnowGlobe({ onDone }) {
           aria-label={t("Shake the snow globe")}
         >
           <img
-            src="/snow-globe.png"
+            src="/snow-globe.webp"
             alt=""
             className="h-64 w-auto select-none object-contain"
             style={{ filter: "drop-shadow(0 10px 18px rgba(0,0,0,0.55))" }}

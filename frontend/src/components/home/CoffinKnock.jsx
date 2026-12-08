@@ -40,14 +40,14 @@ function CoffinArt({ open }) {
         style={{ background: "radial-gradient(ellipse at 50% 45%, rgba(88,224,138,0.45) 0%, rgba(88,224,138,0) 70%)", filter: "blur(10px)", opacity: open ? 1 : 0 }}
       />
       <img
-        src="/reaper-coffin-closed.png"
+        src="/reaper-coffin-closed.webp"
         alt=""
         className="absolute inset-0 h-full w-full select-none object-contain transition-opacity duration-500"
         style={{ opacity: open ? 0 : 1, filter: "drop-shadow(0 10px 18px rgba(0,0,0,0.6))" }}
         draggable={false}
       />
       <img
-        src="/reaper-coffin-open.png"
+        src="/reaper-coffin-open.webp"
         alt=""
         className="absolute inset-0 h-full w-full select-none object-contain transition-opacity duration-500"
         style={{ opacity: open ? 1 : 0, filter: "drop-shadow(0 0 22px rgba(88,224,138,0.35)) drop-shadow(0 10px 18px rgba(0,0,0,0.6))" }}

@@ -40,7 +40,7 @@ export default function ParchmentIntro({ onDone }) {
           style={{ transformOrigin: "0% 50%", transformStyle: "preserve-3d" }}
           className="relative w-full max-w-md"
         >
-          <img src="/guide-parchment-v2.png" alt="" className="w-full select-none drop-shadow-[0_18px_44px_rgba(0,0,0,0.6)]" draggable="false" />
+          <img src="/guide-parchment-v2.webp" alt="" className="w-full select-none drop-shadow-[0_18px_44px_rgba(0,0,0,0.6)]" draggable="false" />
           <div className="absolute inset-0 flex flex-col px-[15%] pb-[9%] pt-[20%]">
             <h2 className="text-center font-serif text-2xl font-bold sm:text-3xl" style={{ color: INK }}>
               {t("How Fork·Fate works")}

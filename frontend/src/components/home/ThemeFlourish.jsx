@@ -268,7 +268,7 @@ function LatteArt({ compact = false }) {
  * faces — mournful, not skulls. A faint wail plays as they drift up. */
 /** Reaper: tattered spectral wraiths (AI-generated painterly renders) rise
  * and drift over the card while a deep soul-wail plays out. */
-const GHOST_SPRITES = ["/reaper-ghost-1.png", "/reaper-ghost-2.png"];
+const GHOST_SPRITES = ["/reaper-ghost-1.webp", "/reaper-ghost-2.webp"];
 function GhostRise() {
   // Cleanup only cancels a not-yet-started play — once wailing, the deep
   // triple-moan wail (10.8s, echo tail fading to silence) outlives the
@@ -424,7 +424,7 @@ export function GhostEscort() {
         aria-hidden="true"
         data-testid="ghost-escort"
       >
-        <img src="/reaper-ghost-2.png" alt="" className="w-full select-none object-contain" draggable={false} />
+        <img src="/reaper-ghost-2.webp" alt="" className="w-full select-none object-contain" draggable={false} />
       </motion.div>
       {/* white sheet ghost: bottom-centre of the VISIBLE card (the shell is
           ~1300px tall, so anchoring to its true bottom put the whole flight
@@ -444,7 +444,7 @@ export function GhostEscort() {
         aria-hidden="true"
         data-testid="ghost-escort-white"
       >
-        <img src="/reaper-ghost-1.png" alt="" className="w-full select-none object-contain" draggable={false} />
+        <img src="/reaper-ghost-1.webp" alt="" className="w-full select-none object-contain" draggable={false} />
       </motion.div>
     </>
   );

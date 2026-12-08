@@ -111,14 +111,14 @@ export function TreasureChest({ onDone }) {
             style={{ background: "radial-gradient(ellipse at 50% 40%, rgba(255,200,80,0.55) 0%, rgba(255,200,80,0) 70%)", filter: "blur(12px)", opacity: open ? 1 : 0 }}
           />
           <img
-            src="/hoard-chest-closed.png"
+            src="/hoard-chest-closed.webp"
             alt=""
             className="relative w-full select-none object-contain transition-opacity duration-400"
             style={{ opacity: open ? 0 : 1, filter: "drop-shadow(0 10px 18px rgba(0,0,0,0.6))" }}
             draggable={false}
           />
           <img
-            src="/hoard-chest-open.png"
+            src="/hoard-chest-open.webp"
             alt=""
             className="absolute bottom-0 left-1/2 w-[86%] -translate-x-1/2 select-none object-contain transition-opacity duration-400"
             style={{ opacity: open ? 1 : 0, filter: "drop-shadow(0 0 26px rgba(255,200,80,0.45)) drop-shadow(0 10px 18px rgba(0,0,0,0.6))" }}

@@ -179,7 +179,7 @@ export function OuijaBoard({ name, onDone }) {
 
         {/* planchette */}
         <motion.img
-          src="/reaper-planchette.png"
+          src="/reaper-planchette.webp"
           alt=""
           className="pointer-events-none absolute left-0 top-0 z-10 w-[68px] select-none opacity-95"
           style={{ filter: "drop-shadow(0 8px 12px rgba(0,0,0,0.7))" }}

@@ -213,11 +213,11 @@ function useCoverAnchor(natW, natH) {
 }
 
 export const AMBIANCE = {
-  cyber: { grad: "linear-gradient(180deg,#070A16 0%,#0C1030 46%,#160A28 100%)", skyline: "/cyber-skyline.png", neon: "/cyber-neon-logo.png", cars: "/cyber-car.png", cars2: "/cyber-car2.png", spinner: "/cyber-spinner-suv.png", bus: "/cyber-bus.png", bus2: "/cyber-bus2.png", saucer: "/cyber-saucer-mech.png", saucerFront: "/cyber-saucer-mech-front.png", rain: true, accent: "#22E0E0", sky: "#C77DFF" },
-  steam: { grad: "linear-gradient(180deg,#17100A 0%,#241708 55%,#130C06 100%)", wall: "/steam-wall-full.png", golemLeft: "/steam-golem-left.png?v=503", golemRight: "/steam-golem-right.png?v=501", steam: true, roofCables: true, floor: true, accent: "#D9A44E", sky: "#F1D9A6" },
-  tiki:  { grad: "linear-gradient(180deg,#2A140A 0%,#3A1C0E 46%,#180D07 100%)", lounge: "/tiki-lounge-full.png", accent: "#F0A24E", sky: "#FBE3C0" },
-  fantasy: { grad: "linear-gradient(180deg,#1A0E08 0%,#120A06 55%,#080503 100%)", hoard: "/fantasy-cave.jpg", accent: "#E6B23A", sky: "#F3D9A0" },
-  fairy: { grad: "linear-gradient(180deg,#0B1F14 0%,#123024 50%,#081710 100%)", gully: "/fairy-gully.png", accent: "#5EE0A8", sky: "#CFF5DC" },
+  cyber: { grad: "linear-gradient(180deg,#070A16 0%,#0C1030 46%,#160A28 100%)", skyline: "/cyber-skyline.webp", neon: "/cyber-neon-logo.webp", cars: "/cyber-car.webp", cars2: "/cyber-car2.webp", spinner: "/cyber-spinner-suv.webp", bus: "/cyber-bus.webp", bus2: "/cyber-bus2.webp", saucer: "/cyber-saucer-mech.png", saucerFront: "/cyber-saucer-mech-front.png", rain: true, accent: "#22E0E0", sky: "#C77DFF" },
+  steam: { grad: "linear-gradient(180deg,#17100A 0%,#241708 55%,#130C06 100%)", wall: "/steam-wall-full.webp", golemLeft: "/steam-golem-left.webp?v=503", golemRight: "/steam-golem-right.webp?v=501", steam: true, roofCables: true, floor: true, accent: "#D9A44E", sky: "#F1D9A6" },
+  tiki:  { grad: "linear-gradient(180deg,#2A140A 0%,#3A1C0E 46%,#180D07 100%)", lounge: "/tiki-lounge-full.webp", accent: "#F0A24E", sky: "#FBE3C0" },
+  fantasy: { grad: "linear-gradient(180deg,#1A0E08 0%,#120A06 55%,#080503 100%)", hoard: "/fantasy-cave.webp", accent: "#E6B23A", sky: "#F3D9A0" },
+  fairy: { grad: "linear-gradient(180deg,#0B1F14 0%,#123024 50%,#081710 100%)", gully: "/fairy-gully.webp", accent: "#5EE0A8", sky: "#CFF5DC" },
 };
 
 // Fairy Gully ambience: drifting will-o'-wisps + tiny fluttering butterflies.
@@ -271,7 +271,7 @@ export function FlutterButterfly({ b, z = 3 }) {
   );
 }
 
-const TIKI_FLAME_FRAMES = ["/tiki-flame-1.png", "/tiki-flame-2.png", "/tiki-flame-3.png", "/tiki-flame-4.png", "/tiki-flame-5.png"];
+const TIKI_FLAME_FRAMES = ["/tiki-flame-1.webp", "/tiki-flame-2.webp", "/tiki-flame-3.webp", "/tiki-flame-4.webp", "/tiki-flame-5.webp"];
 const TIKI_FLAME_FRAMES_GEN = ["/tiki-flame-gen-1.png", "/tiki-flame-gen-2.png", "/tiki-flame-gen-3.png", "/tiki-flame-gen-4.png"];
 
 const GECKO_FLOOR_LOOP_MS = 19000;
@@ -430,7 +430,7 @@ function CyberNeonSign({ neon }) {
       {/* the doomed car: sputters up from the streets below, crunches into the sign's underside, tumbles */}
       {(crash === 1 || crash === 2) && (
         <div className="absolute" style={{ right: "16%", top: "62%", animation: crash === 1 ? "ffCarHoverUp 2.3s cubic-bezier(0.35,0.2,0.55,1) forwards" : "ffCarTumble 1.15s cubic-bezier(0.45,0.1,0.8,0.5) forwards" }} data-testid="neon-crash-car">
-          <img src="/cyber-car2.png" alt="" className="w-[16vw] max-w-[86px] object-contain" style={{ transform: "scaleX(-1)", animation: crash === 1 ? "ffCarSputter 0.4s linear infinite" : "none", filter: "drop-shadow(0 0 8px rgba(34,224,224,0.5))" }} />
+          <img src="/cyber-car2.webp" alt="" className="w-[16vw] max-w-[86px] object-contain" style={{ transform: "scaleX(-1)", animation: crash === 1 ? "ffCarSputter 0.4s linear infinite" : "none", filter: "drop-shadow(0 0 8px rgba(34,224,224,0.5))" }} />
         </div>
       )}
       {/* impact flash + neon glass sparks */}
@@ -548,7 +548,7 @@ function useGolemWake(enabled) {
   const witnessRef = useHeistWitness("awakening");
   useEffect(() => {
     if (!enabled) return undefined;
-    ["/steam-golem-right-awake.png?v=501", "/steam-golem-right-step.png?v=501", "/steam-golem-right-lift.png?v=501"].forEach((s) => { const im = new Image(); im.src = s; });
+    ["/steam-golem-right-awake.webp?v=501", "/steam-golem-right-step.webp?v=501", "/steam-golem-right-lift.webp?v=501"].forEach((s) => { const im = new Image(); im.src = s; });
     preloadHeistAudio(["/golem-wake-up.mp3?v=530", "/golem-step-forward.mp3", "/golem-thud.wav", "/golem-step-back.mp3?v=530", "/golem-power-down.mp3?v=530"]);
     let timers = [];
     let pending;
@@ -884,7 +884,7 @@ export function AmbianceScene({ theme, cfg, heistEpoch = 0 }) {
         ].map((f) => (
           <img
             key={`wings-${f.name}`}
-            src={`/fairy-wings-${f.name}.png?v=520`}
+            src={`/fairy-wings-${f.name}.webp?v=520`}
             alt=""
             data-testid={`fairy-wings-${f.name}`}
             className="pointer-events-none absolute z-[2]"
@@ -1003,7 +1003,7 @@ export function AmbianceScene({ theme, cfg, heistEpoch = 0 }) {
             {/* flashing blooms sitting exactly on the sprite's baked beacons */}
             <span className="pointer-events-none absolute rounded-full" style={{ left: chase.dir === 1 ? "45.7%" : "49.1%", top: "-4%", width: "7%", aspectRatio: "1", background: "radial-gradient(circle, rgba(255,45,85,1) 30%, rgba(255,45,85,0) 70%)", boxShadow: "0 0 16px 8px rgba(255,45,85,0.95)", animation: "ffCopFlashA 0.55s steps(1,end) infinite" }} />
             <span className="pointer-events-none absolute rounded-full" style={{ left: chase.dir === 1 ? "51.9%" : "43%", top: "-3%", width: "7%", aspectRatio: "1", background: "radial-gradient(circle, rgba(64,120,255,1) 30%, rgba(64,120,255,0) 70%)", boxShadow: "0 0 16px 8px rgba(64,120,255,0.95)", animation: "ffCopFlashB 0.55s steps(1,end) infinite" }} />
-            <img src={chase.dir === 1 ? "/cyber-police.png" : "/cyber-police-left.png"} alt="" className="block object-contain opacity-95"
+            <img src={chase.dir === 1 ? "/cyber-police.webp" : "/cyber-police-left.webp"} alt="" className="block object-contain opacity-95"
               style={{ width: mobile ? 60 : 86, opacity: 0.88, filter: "drop-shadow(0 0 8px rgba(120,150,255,0.45))" }} />
           </div>
         </div>
@@ -1183,9 +1183,9 @@ export function AmbianceScene({ theme, cfg, heistEpoch = 0 }) {
           {/* pose stack: sleeping / awake / knee lifted / foot planted forward */}
           <div className="absolute inset-0" style={{ transformOrigin: "50% 100%", animation: golemWake === 1 ? "ffGolemRumble 0.4s linear 3" : golemWake === 2 || golemWake === 4 ? "ffGolemStepLift 1.2s cubic-bezier(0.4,0,0.5,1) forwards" : golemWake === 3 || golemWake === 5 ? "ffGolemStepSettle 1.2s cubic-bezier(0.45,0,0.55,1)" : undefined }}>
             <img src={cfg.golemRight} alt="" className="absolute inset-0 h-full w-full object-contain" style={{ opacity: golemWake === 0 || golemWake === 6 ? 1 : 0, transition: "opacity 0.5s ease", filter: "drop-shadow(0 6px 10px rgba(0,0,0,0.55)) brightness(0.92)" }} />
-            <img src="/steam-golem-right-awake.png?v=501" alt="" className="absolute inset-0 h-full w-full object-contain" style={{ opacity: golemWake === 1 || golemWake === 5 ? 1 : 0, transition: "opacity 0.5s ease", filter: "drop-shadow(0 6px 10px rgba(0,0,0,0.55)) brightness(0.92)" }} data-testid="golem-wake-awake" />
-            <img src="/steam-golem-right-lift.png?v=501" alt="" className="absolute inset-0 h-full w-full object-contain" style={{ opacity: golemWake === 2 || golemWake === 4 ? 1 : 0, transition: "opacity 0.5s ease", filter: "drop-shadow(0 6px 10px rgba(0,0,0,0.55)) brightness(0.92)" }} data-testid="golem-wake-lift" />
-            <img src="/steam-golem-right-step.png?v=501" alt="" className="absolute inset-0 h-full w-full object-contain" style={{ opacity: golemWake === 3 ? 1 : 0, transition: "opacity 0.5s ease", filter: "drop-shadow(0 6px 10px rgba(0,0,0,0.55)) brightness(0.92)" }} data-testid="golem-wake-step" />
+            <img src="/steam-golem-right-awake.webp?v=501" alt="" className="absolute inset-0 h-full w-full object-contain" style={{ opacity: golemWake === 1 || golemWake === 5 ? 1 : 0, transition: "opacity 0.5s ease", filter: "drop-shadow(0 6px 10px rgba(0,0,0,0.55)) brightness(0.92)" }} data-testid="golem-wake-awake" />
+            <img src="/steam-golem-right-lift.webp?v=501" alt="" className="absolute inset-0 h-full w-full object-contain" style={{ opacity: golemWake === 2 || golemWake === 4 ? 1 : 0, transition: "opacity 0.5s ease", filter: "drop-shadow(0 6px 10px rgba(0,0,0,0.55)) brightness(0.92)" }} data-testid="golem-wake-lift" />
+            <img src="/steam-golem-right-step.webp?v=501" alt="" className="absolute inset-0 h-full w-full object-contain" style={{ opacity: golemWake === 3 ? 1 : 0, transition: "opacity 0.5s ease", filter: "drop-shadow(0 6px 10px rgba(0,0,0,0.55)) brightness(0.92)" }} data-testid="golem-wake-step" />
             {/* smoky green aura around the head while he's awake */}
             {golemWake >= 1 && golemWake <= 5 && (
               <div className="absolute" style={{ left: "22%", top: "1%", width: "26%", aspectRatio: "1" }} data-testid="golem-wake-aura">
@@ -1264,20 +1264,20 @@ export function AmbianceScene({ theme, cfg, heistEpoch = 0 }) {
       )}
       {/* WORKSHOP PROPS: valve pedestal (L), robot on assembly rack (M), alchemy bench (R) */}
       {cfg.golemLeft && [
-        { src: "/steam-valve-pedestal.png?v=501", ar: "433 / 735", cls: "ff-lsp-pump left-[2vw] bottom-[1.5vh] h-[16vh] sm:left-[calc(50%-70vh)] sm:bottom-[3vh] sm:h-[25vh]", tid: "steam-valve-pedestal",
+        { src: "/steam-valve-pedestal.webp?v=501", ar: "433 / 735", cls: "ff-lsp-pump left-[2vw] bottom-[1.5vh] h-[16vh] sm:left-[calc(50%-70vh)] sm:bottom-[3vh] sm:h-[25vh]", tid: "steam-valve-pedestal",
           lamps: [
             // front-face fixtures: mounted ON the two oval hatch housings
             { x: 27.5, y: 43.9, c: "#FFB03A", d: 1.7, dl: 0.1 }, { x: 27.5, y: 59.9, c: "#7CE08A", d: 2.2, dl: 0.7 },
             // the sprite's real bulb column on the right face
             { x: 70.9, y: 40, c: "#FFB03A", d: 2.4, dl: 0 }, { x: 70.9, y: 50.2, c: "#FF5540", d: 1.9, dl: 0.5 }, { x: 70.9, y: 59, c: "#FF8A3A", d: 2.1, dl: 1 }, { x: 70.9, y: 67.9, c: "#FF5540", d: 1.6, dl: 1.5 },
           ] },
-        { src: "/steam-robot-rack.png?v=501", ar: "558 / 742", cls: "ff-lsp-rack left-[calc(50%-22vh)] -translate-x-1/2 bottom-[0.5vh] h-[78vh]", tid: "steam-robot-rack",
+        { src: "/steam-robot-rack.webp?v=501", ar: "558 / 742", cls: "ff-lsp-rack left-[calc(50%-22vh)] -translate-x-1/2 bottom-[0.5vh] h-[78vh]", tid: "steam-robot-rack",
           lamps: [{ x: 71.3, y: 29.4, c: "#FFB03A", d: 2.1, dl: 0.3 }, { x: 71.3, y: 33.1, c: "#FF7A30", d: 1.7, dl: 0.9 }],
           eye: { x: 30.7, y: 20.8 },
-          alert: "/steam-robot-rack-alert.png?v=501",
+          alert: "/steam-robot-rack-alert.webp?v=501",
           alertEyes: [{ x: 33.3, y: 15.4 }, { x: 39.7, y: 15.4 }],
           sparks: { x: 65, y: 39 } },
-        { src: "/steam-alchemy-bench.png?v=501", ar: "966 / 765", cls: "ff-lsp-bench left-auto right-[2vw] bottom-[1.5vh] h-[14vh] sm:right-auto sm:left-[calc(50%+3vh)] sm:bottom-[3vh] sm:h-[22.5vh]", tid: "steam-alchemy-bench",
+        { src: "/steam-alchemy-bench.webp?v=501", ar: "966 / 765", cls: "ff-lsp-bench left-auto right-[2vw] bottom-[1.5vh] h-[14vh] sm:right-auto sm:left-[calc(50%+3vh)] sm:bottom-[3vh] sm:h-[22.5vh]", tid: "steam-alchemy-bench",
           lamps: [{ x: 56.1, y: 38.2, c: "#FFB03A", d: 1.6, dl: 0 }, { x: 61.7, y: 39, c: "#FFB03A", d: 2.3, dl: 0.5 }, { x: 73.5, y: 41.6, c: "#FF5540", d: 1.9, dl: 1.1 }] },
       ].map((p) => (
         <div key={p.tid} className={`pointer-events-auto absolute z-[3] cursor-pointer ${p.tid === "steam-robot-rack" ? "hidden sm:block" : "block"} ${p.cls}`} data-egg="1" onPointerDown={p.tid !== "steam-robot-rack" ? () => { foundSecret("steam-console"); consoleBeeps(); } : (e) => robotShudder(e.currentTarget)} style={{ aspectRatio: p.ar }} data-testid={p.tid}>
@@ -1364,7 +1364,7 @@ export function AmbianceScene({ theme, cfg, heistEpoch = 0 }) {
             animation: armPh === 3 ? "ffArmSettle 0.55s cubic-bezier(0.3,1.4,0.5,1)" : undefined,
           }}>
             {/* his LEFT arm — palm down, thumb toward the viewer (fingers point right) */}
-            <img src="/steam-arm-left.png?v=517" alt="" className="absolute inset-0 h-full w-full object-contain" style={{ filter: "drop-shadow(0 3px 5px rgba(0,0,0,0.5)) brightness(0.92)" }} />
+            <img src="/steam-arm-left.webp?v=517" alt="" className="absolute inset-0 h-full w-full object-contain" style={{ filter: "drop-shadow(0 3px 5px rgba(0,0,0,0.5)) brightness(0.92)" }} />
             {/* BUST-OFF SPARKS at the torn shoulder end: a hot burst right as it
                 lands, then the slow just-ripped-loose loop while it rests */}
             {armPh === 3 && (
@@ -1391,7 +1391,7 @@ export function AmbianceScene({ theme, cfg, heistEpoch = 0 }) {
       {cfg.golemLeft && (
         <div className="ff-lsp-mask absolute z-[3] hidden sm:block" data-testid="steam-mask-prop" style={{ left: "calc(50% - 56vh)", bottom: "0.9vh" }}>
           <div className="absolute left-1/2 -translate-x-1/2" style={{ bottom: "-0.5vh", width: "14vh", height: "2vh", background: "radial-gradient(ellipse, rgba(0,0,0,0.55), rgba(0,0,0,0) 70%)" }} />
-          <img src="/steam-mask-floor.png" alt="" className="relative object-contain" style={{ width: "12vh" }} />
+          <img src="/steam-mask-floor.webp" alt="" className="relative object-contain" style={{ width: "12vh" }} />
         </div>
       )}
       {cfg.roofCables && STEAM_CABLES.map((c, i) => (
@@ -1498,7 +1498,7 @@ export function AmbianceScene({ theme, cfg, heistEpoch = 0 }) {
               it. Cheese is a separate overlay so the thief can STEAL it;
               the base is the sprung/empty trap art. */}
           <div className="ff-lsp-trap absolute hidden sm:block" data-testid="steam-mousetrap" style={{ left: "calc(50% + 36vh)", bottom: "12.8vh", width: "7.5vh", aspectRatio: "1245 / 505" }}>
-            <img src="/steam-mousetrap-empty.png" alt="" className="absolute inset-0 h-full w-full object-contain" style={{ filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.55)) brightness(1.08)", animation: trapPh === 3 ? "ffTrapJolt 0.4s ease-out" : undefined }} />
+            <img src="/steam-mousetrap-empty.webp" alt="" className="absolute inset-0 h-full w-full object-contain" style={{ filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.55)) brightness(1.08)", animation: trapPh === 3 ? "ffTrapJolt 0.4s ease-out" : undefined }} />
             {trapPh < 3 && (
               <img src="/steam-cheese.png" alt="" className="absolute" data-testid="trap-cheese" style={{ left: "68%", top: "13.5%", width: "12.8%", filter: "brightness(1.08)" }} />
             )}
@@ -1511,7 +1511,7 @@ export function AmbianceScene({ theme, cfg, heistEpoch = 0 }) {
               animation: trapPh === 1 ? "ffThiefIn 2.3s cubic-bezier(0.2,0.7,0.4,1) forwards" : trapPh === 3 ? "ffThiefFlee 1.15s cubic-bezier(0.5,0,0.8,0.4) forwards" : "none",
             }}>
               <div style={{ transform: "scaleX(-1)" }}>
-                <img src="/steam-rat.png" alt="" className="object-contain" style={{ height: "3vh", filter: "brightness(1.05) contrast(1.05) drop-shadow(0 2px 2px rgba(0,0,0,0.55))", animation: trapPh === 2 ? "ffThiefNibble 0.5s ease-in-out infinite" : "ffRatScurry 0.2s linear infinite" }} />
+                <img src="/steam-rat.webp" alt="" className="object-contain" style={{ height: "3vh", filter: "brightness(1.05) contrast(1.05) drop-shadow(0 2px 2px rgba(0,0,0,0.55))", animation: trapPh === 2 ? "ffThiefNibble 0.5s ease-in-out infinite" : "ffRatScurry 0.2s linear infinite" }} />
               </div>
               {trapPh === 3 && (
                 <img src="/steam-cheese.png" alt="" className="absolute" style={{ left: "-1.3vh", top: "0.5vh", width: "2.2vh" }} />
@@ -1528,7 +1528,7 @@ export function AmbianceScene({ theme, cfg, heistEpoch = 0 }) {
           ].map((rt) => (
             <div key={rt.tid} className="absolute left-0 hidden landscape:block" data-testid={rt.tid} style={{ bottom: `${rt.bottom}vh`, animation: `ffRatRun ${rt.dur}s linear ${rt.delay}s infinite alternate` }}>
               <div style={{ animation: `ffRatFace ${rt.dur * 2}s steps(1,end) ${rt.delay}s infinite` }}>
-                <img src="/steam-rat.png" alt="" className="object-contain" style={{ height: `${rt.h}vh`, filter: "brightness(1.08) contrast(1.06) drop-shadow(0 2px 2px rgba(0,0,0,0.55))", animation: "ffRatScurry 0.22s linear infinite" }} />
+                <img src="/steam-rat.webp" alt="" className="object-contain" style={{ height: `${rt.h}vh`, filter: "brightness(1.08) contrast(1.06) drop-shadow(0 2px 2px rgba(0,0,0,0.55))", animation: "ffRatScurry 0.22s linear infinite" }} />
               </div>
             </div>
           ))}
@@ -1537,7 +1537,7 @@ export function AmbianceScene({ theme, cfg, heistEpoch = 0 }) {
               feet occupy this spot — live bug: goggles showed under his feet) */}
           <div className="ff-lsp-goggles absolute hidden sm:block" data-testid="steam-goggles-prop" style={{ left: "calc(50% + 40vh)", bottom: "0.8vh", transform: "rotate(-6deg)" }}>
             <div className="absolute left-1/2 -translate-x-1/2" style={{ bottom: "-0.4vh", width: "9vh", height: "1.4vh", background: "radial-gradient(ellipse, rgba(0,0,0,0.6), rgba(0,0,0,0) 70%)" }} />
-            <img src="/steam-goggles-shelf.png" alt="" className="relative object-contain" style={{ width: "7.5vh", filter: "drop-shadow(0 3px 4px rgba(0,0,0,0.8)) brightness(1.18)" }} />
+            <img src="/steam-goggles-shelf.webp" alt="" className="relative object-contain" style={{ width: "7.5vh", filter: "drop-shadow(0 3px 4px rgba(0,0,0,0.8)) brightness(1.18)" }} />
           </div>
         </div>
       )}
@@ -1624,14 +1624,14 @@ export function AmbianceScene({ theme, cfg, heistEpoch = 0 }) {
       <div className="pointer-events-none fixed inset-0 z-[45] select-none overflow-hidden" data-testid="cyber-chase">
         <div className="absolute left-0" style={{ top: "58%", animation: "ffChaseSweep 6.5s cubic-bezier(0.3,0,0.7,1) forwards" }}>
           {/* the runner, flat out */}
-          <img src="/cyber-car.png" alt="" className="object-contain" style={{ width: "min(16vh, 130px)", opacity: 0.95, filter: "drop-shadow(0 0 10px rgba(34,224,224,0.55))" }} />
+          <img src="/cyber-car.webp" alt="" className="object-contain" style={{ width: "min(16vh, 130px)", opacity: 0.95, filter: "drop-shadow(0 0 10px rgba(34,224,224,0.55))" }} />
           {/* the law, right on its bumper, lights blazing */}
           <div className="absolute" style={{ left: "-118%", top: "6%", width: "min(15vh, 122px)" }}>
             <span className="pointer-events-none absolute -inset-3" style={{ background: "radial-gradient(ellipse at 42% 30%, rgba(255,45,85,0.45), transparent 68%)", filter: "blur(7px)", animation: "ffCopFlashA 0.55s steps(1,end) infinite" }} />
             <span className="pointer-events-none absolute -inset-3" style={{ background: "radial-gradient(ellipse at 58% 30%, rgba(64,120,255,0.5), transparent 68%)", filter: "blur(7px)", animation: "ffCopFlashB 0.55s steps(1,end) infinite" }} />
             <span className="pointer-events-none absolute rounded-full" style={{ left: "45.7%", top: "-4%", width: "7%", aspectRatio: "1", background: "radial-gradient(circle, rgba(255,45,85,1) 30%, rgba(255,45,85,0) 70%)", boxShadow: "0 0 14px 7px rgba(255,45,85,0.9)", animation: "ffCopFlashA 0.55s steps(1,end) infinite" }} />
             <span className="pointer-events-none absolute rounded-full" style={{ left: "51.9%", top: "-3%", width: "7%", aspectRatio: "1", background: "radial-gradient(circle, rgba(64,120,255,1) 30%, rgba(64,120,255,0) 70%)", boxShadow: "0 0 14px 7px rgba(64,120,255,0.9)", animation: "ffCopFlashB 0.55s steps(1,end) infinite" }} />
-            <img src="/cyber-police.png" alt="" className="block w-full object-contain" style={{ opacity: 0.95, filter: "drop-shadow(0 0 8px rgba(120,150,255,0.45))" }} />
+            <img src="/cyber-police.webp" alt="" className="block w-full object-contain" style={{ opacity: 0.95, filter: "drop-shadow(0 0 8px rgba(120,150,255,0.45))" }} />
           </div>
         </div>
       </div>

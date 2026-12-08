@@ -96,14 +96,14 @@ export function DragonEye({ onDone }) {
             style={{ background: "radial-gradient(ellipse at 50% 50%, rgba(255,160,40,0.5) 0%, rgba(255,160,40,0) 70%)", filter: "blur(12px)", opacity: open ? 1 : 0 }}
           />
           <img
-            src="/hoard-eye-closed.png"
+            src="/hoard-eye-closed.webp"
             alt=""
             className="relative w-full select-none object-contain transition-opacity duration-700"
             style={{ opacity: open ? 0 : 1, filter: `drop-shadow(0 8px 16px rgba(0,0,0,0.6)) brightness(${1 + wakes * 0.12})` }}
             draggable={false}
           />
           <img
-            src="/hoard-eye-open.png"
+            src="/hoard-eye-open.webp"
             alt=""
             className="absolute left-1/2 top-1/2 w-[88%] -translate-x-1/2 -translate-y-1/2 select-none object-contain transition-opacity duration-700"
             style={{ opacity: open ? 1 : 0, filter: "drop-shadow(0 0 26px rgba(255,170,50,0.45)) drop-shadow(0 8px 16px rgba(0,0,0,0.6))" }}

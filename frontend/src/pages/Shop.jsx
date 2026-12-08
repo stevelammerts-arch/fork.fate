@@ -15,18 +15,18 @@ const FRONT = "/merch-front-subtle.jpg";
 const SHOPIFY_URL = "https://fork-fate.myshopify.com";
 
 const DESIGNS = [
-  { key: "dragon-scene",   theme: "Dragon's Hoard", style: "Scene",    back: "/merch-scene-dragon.jpg",      accent: "#E6B23A", front: "/merch-front-dragon.jpg", blurb: "The red dragon brooding over its glittering hoard." },
-  { key: "reaper-crypt",   theme: "The Reaper",     style: "Crypt",    back: "/merch-scene-reaper-env.jpg",  accent: "#E01E26", blurb: "The Reaper serving fate in his moonlit graveyard." },
-  { key: "reaper-classic", theme: "The Reaper",     style: "Classic",  back: "/merch-reaper.jpg",            accent: "#E01E26", blurb: "The gothic Reaper crest — bold and iconic." },
-  { key: "cyber-scene",    theme: "Neon Nights",    style: "Scene",    back: "/merch-scene-cyber.jpg",       accent: "#22E0E0", front: "/merch-front-cyber-subtle.jpg", blurb: "A rain-slicked neon skyline that never sleeps." },
-  { key: "dragon-classic", theme: "Dragon's Hoard", style: "Classic",  back: "/merch-dragon.jpg",            accent: "#E6B23A", front: "/merch-front-dragon.jpg", blurb: "A fierce dragon over gold — big-print statement." },
-  { key: "tiki-scene",     theme: "Tiki Lounge",    style: "Scene",    back: "/merch-scene-tiki.jpg",        accent: "#F0A24E", blurb: "Warm torchlit tiki bar, straight off the island." },
-  { key: "cyber-classic",  theme: "Neon Nights",    style: "Classic",  back: "/merch-cyber.jpg",             accent: "#22E0E0", front: "/merch-front-cyber-subtle.jpg", blurb: "Neon fork + skyline synthwave graphic." },
-  { key: "tiki-classic",   theme: "Tiki Lounge",    style: "Classic",  back: "/merch-tiki.jpg",              accent: "#F0A24E", blurb: "Carved tiki mask + palms — tropical bold." },
-  { key: "spring-petals",  theme: "Spring Bloom",   style: "Petals",   back: "/merch-spring-petals.jpg",     accent: "#E48AA8", front: "/merch-spring-petals.jpg",     blurb: "Watercolor cherry blossom petals drifting down a crisp white tee." },
-  { key: "spring-tree",    theme: "Spring Bloom",   style: "Blossom tree", back: "/merch-spring-tree.jpg",   accent: "#E48AA8", front: "/merch-spring-tree.jpg",       blurb: "The full watercolor cherry blossom tree from the app's spring scene." },
-  { key: "spring-scene",   theme: "Spring Bloom",   style: "Full scene",   back: "/merch-spring-scene-back.jpg", accent: "#E48AA8", front: "/merch-front-ff-spring.jpg", blurb: "Full spring scene on the back — pagoda, blossom tree and drifting petals. Rose-gold FF badge on the front." },
-  { key: "fall-scene",     theme: "Autumn Fall",    style: "Full scene",   back: "/merch-fall-scene-back.jpg",  accent: "#C56A1F", front: "/merch-front-ff-fall.jpg",     blurb: "Full autumn scene on the back — maple tree, scarecrow, jack-o-lanterns and owl under a full moon. Classic FF badge on the front." },
+  { key: "dragon-scene",   theme: "Dragon's Hoard", style: "Scene",    back: "/merch-scene-dragon.webp",      accent: "#E6B23A", front: "/merch-front-dragon.jpg", blurb: "The red dragon brooding over its glittering hoard." },
+  { key: "reaper-crypt",   theme: "The Reaper",     style: "Crypt",    back: "/merch-scene-reaper-env.webp",  accent: "#E01E26", blurb: "The Reaper serving fate in his moonlit graveyard." },
+  { key: "reaper-classic", theme: "The Reaper",     style: "Classic",  back: "/merch-reaper.webp",            accent: "#E01E26", blurb: "The gothic Reaper crest — bold and iconic." },
+  { key: "cyber-scene",    theme: "Neon Nights",    style: "Scene",    back: "/merch-scene-cyber.webp",       accent: "#22E0E0", front: "/merch-front-cyber-subtle.webp", blurb: "A rain-slicked neon skyline that never sleeps." },
+  { key: "dragon-classic", theme: "Dragon's Hoard", style: "Classic",  back: "/merch-dragon.webp",            accent: "#E6B23A", front: "/merch-front-dragon.jpg", blurb: "A fierce dragon over gold — big-print statement." },
+  { key: "tiki-scene",     theme: "Tiki Lounge",    style: "Scene",    back: "/merch-scene-tiki.webp",        accent: "#F0A24E", blurb: "Warm torchlit tiki bar, straight off the island." },
+  { key: "cyber-classic",  theme: "Neon Nights",    style: "Classic",  back: "/merch-cyber.webp",             accent: "#22E0E0", front: "/merch-front-cyber-subtle.webp", blurb: "Neon fork + skyline synthwave graphic." },
+  { key: "tiki-classic",   theme: "Tiki Lounge",    style: "Classic",  back: "/merch-tiki.webp",              accent: "#F0A24E", blurb: "Carved tiki mask + palms — tropical bold." },
+  { key: "spring-petals",  theme: "Spring Bloom",   style: "Petals",   back: "/merch-spring-petals.webp",     accent: "#E48AA8", front: "/merch-spring-petals.webp",     blurb: "Watercolor cherry blossom petals drifting down a crisp white tee." },
+  { key: "spring-tree",    theme: "Spring Bloom",   style: "Blossom tree", back: "/merch-spring-tree.webp",   accent: "#E48AA8", front: "/merch-spring-tree.webp",       blurb: "The full watercolor cherry blossom tree from the app's spring scene." },
+  { key: "spring-scene",   theme: "Spring Bloom",   style: "Full scene",   back: "/merch-spring-scene-back.webp", accent: "#E48AA8", front: "/merch-front-ff-spring.webp", blurb: "Full spring scene on the back — pagoda, blossom tree and drifting petals. Rose-gold FF badge on the front." },
+  { key: "fall-scene",     theme: "Autumn Fall",    style: "Full scene",   back: "/merch-fall-scene-back.webp",  accent: "#C56A1F", front: "/merch-front-ff-fall.webp",     blurb: "Full autumn scene on the back — maple tree, scarecrow, jack-o-lanterns and owl under a full moon. Classic FF badge on the front." },
 ];
 
 const PRODUCTS = [
@@ -85,7 +85,7 @@ export default function Shop() {
       <header className="sticky top-0 z-20 border-b border-white/10 bg-[#0B0B0C]/85 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5">
           <Link to="/" data-testid="shop-home-link" className="flex items-center gap-2.5">
-            <img src="/logo-crest.png" alt="Fork·Fate" className="h-9 w-9" />
+            <img src="/logo-crest.webp" alt="Fork·Fate" className="h-9 w-9" />
             <span className="font-serif text-xl font-bold tracking-tight">Fork<span className="text-[#E01E26]">·</span>Fate</span>
           </Link>
           <Link to="/" data-testid="shop-back-link" className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm font-bold transition-colors hover:bg-white/10">

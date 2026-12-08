@@ -40,7 +40,7 @@ export default function ThemeWelcomeDialog({ onDone }) {
           transition={{ duration: 0.5, ease: "easeOut" }}
           className="w-full max-w-lg rounded-3xl border border-white/15 bg-[#101013]/95 p-6 shadow-2xl sm:p-8"
         >
-          <img src="/logo-crest.png" alt="" className="mx-auto h-16 w-16 object-contain drop-shadow-[0_0_18px_rgba(224,30,38,0.45)]" />
+          <img src="/logo-crest.webp" alt="" className="mx-auto h-16 w-16 object-contain drop-shadow-[0_0_18px_rgba(224,30,38,0.45)]" />
           <h2 className="mt-3 text-center font-serif text-3xl font-semibold text-white">
             {t("Choose your realm")}
           </h2>

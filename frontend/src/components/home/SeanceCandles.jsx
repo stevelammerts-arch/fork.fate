@@ -122,7 +122,7 @@ export function SeanceCandles({ onDone }) {
               </div>
               {/* dripping wax candle on brass holder (AI-generated 3D render) */}
               <img
-                src="/reaper-candle.png"
+                src="/reaper-candle.webp"
                 alt=""
                 className="w-auto select-none object-contain"
                 style={{ height: h, filter: `drop-shadow(0 6px 10px rgba(0,0,0,0.6)) brightness(${out[i] ? 0.55 : 1})`, transition: "filter 0.6s" }}
