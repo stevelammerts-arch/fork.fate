@@ -196,7 +196,7 @@ export const FOOD_GROUPS = [
 export const FOOD_CUISINES = FOOD_GROUPS.flatMap((g) => g.items);
 export const DRINK_CUISINES = ["Coffee", "Espresso", "Boba Tea", "Tea House", "Smoothie", "Juice Bar", "Milkshakes", "Kombucha", "Cider", "Hot Chocolate", "Matcha", "Lemonade", "Soda Fountain"];
 export const DESSERT_CUISINES = ["Ice Cream", "Gelato", "Frozen Yogurt", "Bakery", "Cake Shops", "Custom Cakes", "Wedding Cakes", "Donuts", "Cupcakes", "Candy Shops", "Chocolate", "Crepes", "Cheesecake", "Pie", "Cookies", "Waffles", "Macarons", "Cinnamon Rolls"];
-export const SHOP_CUISINES = ["Antiques", "Thrift Store", "Hair Salon", "Barber Shop", "Vintage", "Flea Market", "Farmers Market", "Consignment", "Record Store", "Bookstore", "Pawn Shop", "Gem Store", "Jewelry Store", "Bead Shop", "Quilt Shop", "Yarn Shop", "Craft Store", "Fabric Store", "Art Supply", "Party Supplies", "Home Decor", "Furniture Store", "Candle Shop", "Plant Shop", "Garden Center", "Nursery", "Hobby Shop", "Comic Store", "Model Shop", "Trading Cards", "Toy Trains", "LEGO Store", "Toy Store", "Bicycle Shop"];
+export const SHOP_CUISINES = ["Antiques", "Thrift Store", "Hair Salon", "Barber Shop", "Nail Salon", "Day Spa", "Massage", "Vintage", "Flea Market", "Farmers Market", "Consignment", "Record Store", "Bookstore", "Pawn Shop", "Gem Store", "Jewelry Store", "Bead Shop", "Quilt Shop", "Yarn Shop", "Craft Store", "Fabric Store", "Art Supply", "Party Supplies", "Home Decor", "Furniture Store", "Candle Shop", "Plant Shop", "Garden Center", "Nursery", "Hobby Shop", "Comic Store", "Model Shop", "Trading Cards", "Toy Trains", "LEGO Store", "Toy Store", "Bicycle Shop"];
 // Categories where ordering/delivery links make sense. A hiking trail, campground,
 // thrift store or gas station has no delivery, so the Order dropdown must be hidden
 // rather than sending people to a dead-end DoorDash search.
@@ -306,5 +306,14 @@ export const CRAWL_TYPES = [
   { key: "burgers", label: "Burgers", mode: "food", cuisine: "Burgers", crawl: "Burger Crawl" },
   { key: "antiques", label: "Antiques", mode: "shops", cuisine: "Antiques", crawl: "Antique Crawl" },
   { key: "thrift", label: "Thrift", mode: "shops", cuisine: "Thrift Store", crawl: "Thrift Crawl" },
+  // Multi-leg: one stop per leg, in this order (fresh cut → coffee → dinner).
+  { key: "glowup", label: "Glow Up", mode: "shops", cuisine: "Barber Shop", crawl: "Glow Up Crawl", legs: [
+    { category: "shops", cuisines: ["Barber Shop", "Hair Salon"] },
+    { category: "drinks", cuisines: ["Coffee"] },
+    { category: "food", cuisines: [] },
+  ] },
 ];
+// Personal-care chips: walk-in wording + the Fresh Cut trophy key off these.
+export const SALON_CUISINES = ["Hair Salon", "Barber Shop", "Nail Salon", "Day Spa", "Massage"];
+export const isSalonSpot = (cuisine = "") => /barber|salon|spa\b|massage/i.test(cuisine);
 export const crawlLabelForType = (key) => (CRAWL_TYPES.find((t) => t.key === key)?.crawl) || "Pub Crawl";

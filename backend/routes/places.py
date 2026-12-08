@@ -150,9 +150,15 @@ async def _resolve_latlng(http, req: PlacesSearchRequest):
     raise HTTPException(status_code=400, detail="Provide a location, ZIP code, or destination")
 
 
-def _build_text_query(category: str, cuisines: list) -> str:
+_SALON_CHIPS = {"hair salon", "barber shop", "nail salon", "day spa", "massage"}
+
+
+def _build_text_query(category: str, cuisines: list, open_now: bool = False) -> str:
     """Compose the Google textQuery from the category + selected cuisines."""
     joined = " ".join(cuisines)
+    # "Open now" on salons/barbers = walk-in hunting: steer Google to walk-in friendly spots.
+    if category == "shops" and open_now and cuisines and all(c.lower() in _SALON_CHIPS for c in cuisines):
+        return f"{joined} walk-ins welcome"
     if category == "drinks":
         return ((joined or "coffee boba tea smoothie") + " cafe drinks").strip()
     if category == "bars":
@@ -200,6 +206,7 @@ _CUISINE_TYPE_HINTS = {
     "indonesian": ("indonesian",), "chicken wings": ("wing", "chicken"), "fried chicken": ("chicken",),
     # personal care under Shops: Google types hair_salon / barber_shop / beauty_salon
     "hair salon": ("hair", "salon", "beauty"), "barber shop": ("barber",),
+    "nail salon": ("nail",), "day spa": ("spa",), "massage": ("massage", "spa"),
     "burgers": ("hamburger", "burger"), "steakhouse": ("steak",), "diner": ("diner",),
     "southern": ("southern", "soul"), "soul food": ("soul", "southern"), "cajun": ("cajun", "creole"),
     "mediterranean": ("mediterranean",), "greek": ("greek",), "spanish": ("spanish", "tapas"),
@@ -354,7 +361,7 @@ async def google_places_search(req: PlacesSearchRequest):
         if req.category == "explore" and not chips:
             # Nothing picked, so let the forecast choose the kind of outing.
             wx = await weather_snapshot(lat, lng)
-        queries = [(c, _build_text_query(req.category, [c])) for c in chips] or [
+        queries = [(c, _build_text_query(req.category, [c], req.open_now)) for c in chips] or [
             (None, WEATHER_DEFAULT_QUERIES[wx["bias"]] if wx else _build_text_query(req.category, []))
         ]
 

@@ -71,6 +71,12 @@ export const ES = {
   "Antiques, salons & more": "Antigüedades, salones y más",
   "Hair Salon": "Peluquería",
   "Barber Shop": "Barbería",
+  "Nail Salon": "Salón de uñas",
+  "Day Spa": "Spa",
+  "Massage": "Masajes",
+  "Glow Up": "Cambio de look",
+  "Glow Up Crawl": "Ruta de cambio de look",
+  "Open now · walk-ins": "Abierto ahora · sin cita",
   "Gas & EV charging": "Gasolina y carga eléctrica",
 
   // Hero

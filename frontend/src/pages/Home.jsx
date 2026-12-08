@@ -4,6 +4,7 @@ import axios from "axios";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { notify } from "../lib/inbox";
+import { searchCrawlLegs, reshuffleLegs } from "../lib/crawlLegs";
 import { ShoppingBag, Fuel, Coffee, IceCream, Clock, Beer, UtensilsCrossed, Mountain, Tent } from "lucide-react";
 import BecomeSponsorDialog from "../components/BecomeSponsorDialog";
 import SponsorMarquee from "../components/SponsorMarquee";
@@ -41,7 +42,7 @@ import { haptic } from "../lib/pwa";
 import confetti from "canvas-confetti";
 import {
   readStreak, bumpStreak, streakMilestone,
-  FOOD_CUISINES, FOOD_GROUPS, DRINK_CUISINES, DESSERT_CUISINES, BAR_CUISINES, BAR_GROUPS, SHOP_CUISINES, FUEL_CUISINES, FUEL_GROUPS, EXPLORE_CUISINES, EXPLORE_GROUPS, STAY_CUISINES, CRAWL_TYPES, crawlLabelForType, orderCrawlRoute,
+  FOOD_CUISINES, FOOD_GROUPS, DRINK_CUISINES, DESSERT_CUISINES, BAR_CUISINES, BAR_GROUPS, SHOP_CUISINES, FUEL_CUISINES, FUEL_GROUPS, EXPLORE_CUISINES, EXPLORE_GROUPS, STAY_CUISINES, SALON_CUISINES, CRAWL_TYPES, crawlLabelForType, orderCrawlRoute,
 } from "./homeConstants";
 import { useTheme } from "../hooks/useTheme";
 import { useLang } from "../i18n/i18n";
@@ -984,16 +985,9 @@ export default function Home() {
       const ct = CRAWL_TYPES.find((t) => t.key === crawlType);
       const cuisines = ct ? [ct.cuisine] : selectedCuisines;
       const category = ct ? ct.mode : mode;
-      const { data } = await axios.post(`${API}/places/search`, {
-        zip_code: center ? null : (zip.trim() || null),
-        lat: center?.lat ?? null,
-        lng: center?.lng ?? null,
-        cuisines,
-        price_levels: [],
-        category,
-        open_now: openNow,
-        radius_miles: rad,
-      });
+      const where = { zip_code: center ? null : (zip.trim() || null), lat: center?.lat ?? null, lng: center?.lng ?? null, price_levels: [], open_now: openNow, radius_miles: rad };
+      const legCrawl = ct?.legs ? await searchCrawlLegs(ct.legs, where) : null;
+      const { data } = legCrawl ? { data: { restaurants: legCrawl.all } } : await axios.post(`${API}/places/search`, { ...where, cuisines, category });
       setResults(data.restaurants);
       if (data.restaurants.length < 2) {
         toast.error("Need at least 2 nearby spots to build a crawl — try a wider radius or another type");
@@ -1003,7 +997,7 @@ export default function Home() {
       // Pick + order the crawl stops now so the reveal card == the first stop.
       const maxStops = Math.min(6, data.restaurants.length);
       const picked = [...data.restaurants].sort(() => Math.random() - 0.5).slice(0, maxStops);
-      const ordered = orderCrawlRoute(picked, A, B);
+      const ordered = legCrawl ? legCrawl.ordered : orderCrawlRoute(picked, A, B);
       setCrawlStops(ordered);
       runCrawlShuffle(data.restaurants, ordered[0], () => {
         setResult(null); setGroupPicks(null); setShowCrawl(true);
@@ -1024,7 +1018,8 @@ export default function Home() {
     setShowCrawl(false);
     const maxStops = Math.min(6, results.length);
     const picked = [...results].sort(() => Math.random() - 0.5).slice(0, maxStops);
-    const ordered = orderCrawlRoute(picked, crawlEndpoints.origin || coords, crawlEndpoints.destination || null);
+    const legs = CRAWL_TYPES.find((ct) => ct.key === crawlType)?.legs;
+    const ordered = legs ? reshuffleLegs(legs, results) : orderCrawlRoute(picked, crawlEndpoints.origin || coords, crawlEndpoints.destination || null);
     runCrawlShuffle(results, ordered[0], () => {
       setCrawlStops(ordered);
       setShowCrawl(true);
@@ -1369,7 +1364,7 @@ export default function Home() {
               className={`mt-4 inline-flex items-center gap-2.5 rounded-full border-2 px-4 py-2.5 text-sm font-bold transition-colors ${openNow ? "border-[#E01E26] bg-[#E01E26] text-white" : "border-transparent bg-[#EDEEF0] text-[#6B7075] hover:bg-[#E2E4E7]"}`}
             >
               <Clock className="h-4 w-4" />
-              {t("Open now only")}
+              {mode === "shops" && selectedCuisines.length > 0 && selectedCuisines.every((c) => SALON_CUISINES.includes(c)) ? t("Open now · walk-ins") : t("Open now only")}
               <span className={`ml-1 h-4 w-7 rounded-full p-0.5 transition-colors ${openNow ? "bg-white/40" : "bg-[#D5D8DC]"}`}>
                 <span className={`block h-3 w-3 rounded-full bg-white transition-transform ${openNow ? "translate-x-3" : ""}`} />
               </span>
