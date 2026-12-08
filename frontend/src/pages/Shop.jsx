@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import axios from "axios";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
-import { ArrowLeft, BellRing, Shirt, Coffee, Image as ImageIcon, Sticker, Sparkles, ExternalLink } from "lucide-react";
+import { ArrowLeft, BellRing, Shirt, Sparkles, ExternalLink } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "../components/ui/dialog";
@@ -12,7 +12,7 @@ import { useLang } from "../i18n/i18n";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 const FRONT = "/merch-front-subtle.jpg";
-import { SHOPIFY_URL, productUrl, hasProduct } from "../lib/shop";
+import { SHOPIFY_URL, productUrl, hasProduct, useShopCatalog, uniqueProducts, productForDesign, money } from "../lib/shop";
 import ShopProducts from "../components/ShopProducts";
 
 const DESIGNS = [
@@ -30,17 +30,10 @@ const DESIGNS = [
   { key: "fall-scene",     theme: "Autumn Fall",    style: "Full scene",   back: "/merch-fall-scene-back.webp",  accent: "#C56A1F", front: "/merch-front-ff-fall.webp",     blurb: "Full autumn scene on the back — maple tree, scarecrow, jack-o-lanterns and owl under a full moon. Classic FF badge on the front." },
 ];
 
-const PRODUCTS = [
-  { k: "tee", n: "Tee", p: 28, Icon: Shirt },
-  { k: "hoodie", n: "Hoodie", p: 52, Icon: Shirt },
-  { k: "mug", n: "Mug", p: 18, Icon: Coffee },
-  { k: "poster", n: "Poster", p: 24, Icon: ImageIcon },
-  { k: "sticker", n: "Sticker", p: 6, Icon: Sticker },
-];
-const SIZES = ["S", "M", "L", "XL", "XXL"];
 
 export default function Shop() {
   const { t } = useLang();
+  const catalog = useShopCatalog();
   const [active, setActive] = useState(null);
   const [email, setEmail] = useState("");
   const [sending, setSending] = useState(false);
@@ -105,7 +98,7 @@ export default function Shop() {
             {t("Wear your fate.")}
           </h1>
           <p className="mt-4 max-w-xl font-sans text-base text-white/70 sm:text-lg">
-            {t("The FF crest on the chest, your favorite Fork·Fate world on the back. Premium print-on-demand tees, hoodies, mugs, posters & stickers — ")}<span className="font-semibold text-white">{t("Let Fate Decide.")}</span>
+            {t("The FF crest on the chest, your favorite Fork·Fate world on the back. Premium print-on-demand tees — ")}<span className="font-semibold text-white">{t("Let Fate Decide.")}</span>
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <a
@@ -121,10 +114,18 @@ export default function Shop() {
             <span className="text-xs text-white/45">{t("Opens fork-fate.myshopify.com")}</span>
           </div>
           <div className="mt-7 flex flex-wrap gap-2.5">
-            {PRODUCTS.map(({ k, n, p, Icon }) => (
-              <span key={k} className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/5 px-3.5 py-2 text-sm text-white/80">
-                <Icon className="h-4 w-4 text-white/50" /> {t(n)} <span className="text-white/40">· {t("from")} ${p}</span>
-              </span>
+            {(uniqueProducts(catalog) || []).map((p) => (
+              <a
+                key={p.handle}
+                href={p.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackEvent("shop_shopify_click", { placement: "hero_pill", product: p.handle })}
+                data-testid={`shop-hero-pill-${p.handle}`}
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/5 px-3.5 py-2 text-sm text-white/80 transition-colors hover:border-white/30 hover:bg-white/10"
+              >
+                <Shirt className="h-4 w-4 text-white/50" /> {p.title} <span className="text-white/40">· {p.price_varies ? `${t("from")} ` : ""}{money(p.price)}</span>
+              </a>
             ))}
           </div>
         </div>
@@ -156,12 +157,21 @@ export default function Shop() {
               <div className="p-5">
                 <h3 className="font-serif text-xl font-bold" style={{ color: d.accent }}>{d.theme}</h3>
                 <p className="mt-1 min-h-[40px] font-sans text-sm text-white/60">{t(d.blurb)}</p>
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {PRODUCTS.map(({ k, n }) => (
-                    <span key={k} className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] text-white/60">{t(n)}</span>
-                  ))}
-                </div>
-                <div className="mt-3 text-[11px] font-bold uppercase tracking-wider text-white/40">{t("Sizes")} {SIZES.join(" · ")}</div>
+                {(() => {
+                  const live = productForDesign(catalog, d.key);
+                  return (
+                    <>
+                      <div className="mt-3 flex flex-wrap gap-1.5" data-testid={`shop-design-price-${d.key}`}>
+                        <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] text-white/70">
+                          {live ? `${t("Tee")} · ${money(live.price)}` : t("Coming soon")}
+                        </span>
+                      </div>
+                      {live?.sizes?.length > 0 && (
+                        <div className="mt-3 text-[11px] font-bold uppercase tracking-wider text-white/40">{t("Sizes")} {live.sizes.join(" · ")}</div>
+                      )}
+                    </>
+                  );
+                })()}
                 <a
                   href={productUrl(d.key)}
                   target="_blank"

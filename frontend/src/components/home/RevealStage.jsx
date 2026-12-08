@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import RevealGear from "./RevealGear";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Dices, Store, Heart, Star, MapPin, ShoppingBag, Fuel, UtensilsCrossed, Skull, Sparkles, RotateCcw, Flag, Swords, Lock } from "lucide-react";
@@ -415,6 +416,7 @@ export default function RevealStage({ spinning, flash, deck, result, groupPicks,
               const accent = m?.accent || "#E01E26";
               const darkText = ["#E6B23A", "#22E0E0", "#F0A24E"].includes(accent);
               return (
+                <RevealGear theme={theme} fallback={
                 <Link
                   to={m ? `/shop#${m.key}` : "/shop"}
                   data-testid="reveal-shop-cta"
@@ -423,7 +425,7 @@ export default function RevealStage({ spinning, flash, deck, result, groupPicks,
                   style={{ backgroundColor: accent, color: darkText ? "#0B0B0C" : "#ffffff" }}
                 >
                   <ShoppingBag className="h-4 w-4" /> {m ? t("Shop the {theme} tee").replace("{theme}", m.label) : t("Shop Fork·Fate merch")} →
-                </Link>
+                </Link>} />
               );
             })()}
             <button

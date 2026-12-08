@@ -10,4 +10,5 @@ def test_shop_products_live_catalog():
     assert d["store"].startswith("https://fork-fate.myshopify.com")
     for p in d["items"]:
         assert p["price"] > 0 and p["images"] and p["url"].endswith(p["handle"])
-    assert len({p["images"][0] for p in d["items"]}) == len(d["items"])  # no duplicate listings
+    uniq = [p for p in d["items"] if not p["duplicate"]]
+    assert len({p["images"][0] for p in uniq}) == len(uniq)  # one card per design

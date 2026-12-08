@@ -25,9 +25,10 @@ def _trim(products: list) -> list:
         variants = p.get("variants") or []
         prices = [float(v["price"]) for v in variants if v.get("price")]
         images = [_img(i["src"]) for i in (p.get("images") or [])[:2]]
-        # skip $0 placeholders and duplicate listings (same photos)
-        if not prices or max(prices) <= 0 or not images or images[0] in seen:
+        # skip $0 placeholders; flag duplicate listings (same photos) so grids show one
+        if not prices or max(prices) <= 0 or not images:
             continue
+        duplicate = images[0] in seen
         seen.add(images[0])
         items.append({
             "handle": p["handle"],
@@ -36,7 +37,9 @@ def _trim(products: list) -> list:
             "price_varies": len(set(prices)) > 1,
             "available": any(v.get("available") for v in variants),
             "images": images,
+            "sizes": next((o.get("values") or [] for o in p.get("options") or [] if (o.get("name") or "").lower() == "size"), []),
             "url": f"{SHOPIFY_STORE}/products/{p['handle']}",
+            "duplicate": duplicate,
         })
     return items
 

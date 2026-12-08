@@ -1,11 +1,8 @@
-import React, { useEffect, useRef, useState } from "react";
-import axios from "axios";
+import React, { useRef, useState } from "react";
 import { ExternalLink, RefreshCw } from "lucide-react";
 import { trackEvent } from "../lib/analytics";
 import { useLang } from "../i18n/i18n";
-
-const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
-const money = (n) => `$${Number(n).toFixed(2)}`;
+import { useShopCatalog, uniqueProducts, money } from "../lib/shop";
 
 function ProductCard({ p, i }) {
   const { t } = useLang();
@@ -67,10 +64,7 @@ function ProductCard({ p, i }) {
 /** Live gear from the Shopify store (photos + prices), above the design gallery. */
 export default function ShopProducts() {
   const { t } = useLang();
-  const [items, setItems] = useState(null);
-  useEffect(() => {
-    axios.get(`${API}/shop/products`).then(({ data }) => setItems(data.items || [])).catch(() => setItems([]));
-  }, []);
+  const items = uniqueProducts(useShopCatalog());
   if (items && items.length === 0) return null;
   return (
     <section className="mx-auto max-w-6xl px-5 pt-12" data-testid="shop-products">
