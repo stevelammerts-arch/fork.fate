@@ -3331,3 +3331,8 @@ inside playHeistSound).
 - P1-02 Google budget: per-IP daily cap GOOGLE_PER_IP_DAILY_CAP=40 (db.google_ip_budget, TTL), 15% of global cap reserved for Nearby Help (pool="help"), essentials cached 12h per ~1km. REQUEST_IP contextvar set in server middleware.
 - P1-03: legacy /api/track/sponsor-click removed (RestaurantCard uses deduped /sponsors/{id}/click; unknown/inactive ids skip dedupe write). Crawl check-ins require real crawl + stop; GPS within 0.15 mi, ≥120 s and ≤20 mph since previous GPS arrival; complete() verifies crawl exists and stop count.
 - Tests: backend/tests/test_security_report_fixes.py + testing agent's test_security_fixes_extended.py; conftest injects passport keys. Suite 475 passed. iteration_81 (bug fixed: repeat stamp returned owner:false).
+
+## 2026-12-08 — Mobile optimization + Shopify product links
+- scripts/optimize_images.py: WebP copies of 198 heavy PNG/JPG (180 MB → 16 MB), code refs rewritten (originals kept; splash/store-assets/icons/og stay PNG). First mobile load images ~9.8 MB → ~1.3 MB. Re-run after adding new art.
+- (pointer: coarse) ≥40px tap targets (header pills, share icons, footer links); ZIP row wraps (button full width <448px); inbox bell tucks on scroll-down on phones when no unread; safe-area insets for bell/toasts/install tip. Tested iteration_82.
+- lib/shop.js: SHOPIFY_URL + design→product handles (reaper-crypt, reaper-classic, spring-petals, spring-scene, fall-scene); others "Browse the store". Header Shop button now opens Shopify in a new tab (/shop page still reachable from reveal merch link).

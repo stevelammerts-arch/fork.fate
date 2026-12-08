@@ -1,0 +1,29 @@
+{
+  "summary": "Frontend-only mobile optimization review (WebP conversion, touch targets, ZIP stacking, bell tuck, safe-area toasts). Tested with Playwright contexts has_touch+is_mobile at 390x844, 360x740, 375/420/430/440/448/460/480/768 widths, and desktop 1920x800. Images: all 11 realms on mobile (+ heist events dispatched, e.g. ff:snowman-heist / ff:heist) -> 0 broken <img> (naturalWidth 0), 0 4xx/failed .png/.webp/.jpg responses; all 197 static image references in src (including templated /flame_alt_1-4.webp, /fairy-wings-up|down.webp, /fairy-uni-*.png, CSS url()s) return 200 image/* from public URL; WebP copies keep exactly the original pixel dimensions (0 resized), so desktop scenery is unchanged in sharpness; canvas share-card assets (/reaper-award.webp, /logo-mark*.webp, /logo-crest-gold.webp) decode and draw onto canvas + toDataURL without taint. Desktop routes (/wall, /recap, /shop, /leaderboard, /secrets, /rituals, /journal, /credits, /press, /sponsors, /bingo, /conquest, /sponsor/chains, /dev/rare) + 6 realms -> no broken images. Touch targets: all 8 header pills = 40px tall, 5 share icons = 40x40, 4 footer links = 40px tall on (pointer: coarse); desktop unchanged (share 20x20, footer ~16px). No horizontal overflow at 390/360 (scrollWidth == innerWidth). Bell tuck: phone with empty inbox -> scroll down past 120px hides (opacity 0, translateY -64px, pointer-events none), scroll up restores; with unread stays visible (flash); desktop 1920 never hides. Toast 'Copied! Paste it into anywhere.' appears bottom-center on mobile (left 16/right 374 at 390w, 20px from bottom; sonner 2.0.3 supports mobileOffset; viewport-fit=cover present). ONE FAIL: ZIP/location row - stacks at 375 and 360 (button full width) but NOT side by side at 420/430/440; side-by-side only starts at ~448px viewport.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "LocationRadiusPanel (ZIP + Use my location)", "issue": "Between 420px and ~447px viewport the button drops to the second line but is only 168px wide and left-aligned (min-[420px]:flex-none removes flex-1 while the row still wraps). Root cause: the row is ~82px narrower than the viewport (card padding), so input wrapper min-w-[190px] + gap 8px + button 168px = 366px only fits when the row is >=366px, i.e. viewport >=448px. At 420 row=338px, 430 row=348px, 440 row=358px -> wrapped. Fix: use a container-aware rule (e.g. keep flex-1 on the button until it fits: change breakpoint to min-[448px]/sm:, or lower the input min-w to ~150px, or use flex-nowrap on >=420).", "selector": "[data-testid=use-my-location-button]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Home (dark realm) 375px", "issues": ["Animated reaper sprite can sit over the header 'Shop' pill on narrow phones (transient, seen in one screenshot) - cosmetic only"]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Fix ZIP/location layout for 420-447px widths: either move the side-by-side breakpoint to where it actually fits (~min-[448px]) or reduce the zip wrapper min-w so 190->~150px fits at 420; ensure the wrapped button stays full width whenever it wraps."
+  ],
+  "critical_code_review_comments": [
+    "optimize_images.py rewrite regex only matches literal full paths; templated paths (/fairy-wings-${..}, /flame_alt_${..}) were hand-updated and verified OK, but future dynamic paths need manual care. /fairy-uni-*.png remain PNG (small, fine).",
+    "Original PNGs kept alongside WebPs (public is still 342MB) - fine for safety since service-worker.js does not precache; only referenced files are downloaded.",
+    "useScrollTucked: listener updates state on every >8px scroll delta; OK. Note onboarding (Skip intro) itself seeds an unread '+10 Fate Points' reward, so brand-new users see a flashing bell that will not tuck until opened - by design but worth knowing.",
+    "In headless tests CSS transitions on the bell stalled ~1s before starting while heavy realm animations ran (main-thread jank); end state correct. Consider checking real low-end phone performance of AmbianceScene."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "95% (1 of 6 feature areas partially failing: ZIP side-by-side at 420-447px)"},
+  "seed_data_creation": "None. Only localStorage in throwaway browser contexts.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use browser.new_context(viewport, has_touch=True, is_mobile=True) to get (pointer: coarse). Onboarding skip: set localStorage keys then click theme-welcome-option-<realm>, mode-chooser-solo, 'Skip intro'. Onboarding adds an unread reward to ff_inbox; reset with localStorage.setItem('ff_inbox','[]') + window.dispatchEvent(new Event('ff:inbox')) AFTER onboarding. Bell transitions may take >1s in headless; wait ~2s before reading opacity. /api/passports/wall returns empty items in preview so Wall thumbnails could not be visually verified (thumbs are backend-served, unaffected by WebP change)."
+}

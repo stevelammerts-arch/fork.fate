@@ -1,3 +1,5 @@
+import { SHOPIFY_URL } from "../../lib/shop";
+import { trackEvent } from "../../lib/analytics";
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
@@ -148,14 +150,17 @@ export function HomeHeader({
           >
             <Sparkles className="h-4 w-4 text-[#E01E26]" /> <span>{t("Guided")}</span>
           </button>
-          <Link
-            to="/shop"
+          <a
+            href={SHOPIFY_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackEvent("shop_shopify_click", { placement: "header" })}
             data-testid="header-shop-link"
-            title="Fork·Fate merch shop"
+            title="Fork·Fate gear store"
             className={`inline-flex items-center gap-1.5 rounded-full border bg-transparent px-3 py-1.5 text-xs font-bold transition-colors sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm ${ghost}`}
           >
             <ShoppingBag className="h-4 w-4 text-[#E01E26]" /> <span>{t("Shop")}</span>
-          </Link>
+          </a>
           <NearbyHelp
             light={light}
             zip={zip}

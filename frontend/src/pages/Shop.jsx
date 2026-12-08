@@ -12,7 +12,7 @@ import { useLang } from "../i18n/i18n";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 const FRONT = "/merch-front-subtle.jpg";
-const SHOPIFY_URL = "https://fork-fate.myshopify.com";
+import { SHOPIFY_URL, productUrl, hasProduct } from "../lib/shop";
 
 const DESIGNS = [
   { key: "dragon-scene",   theme: "Dragon's Hoard", style: "Scene",    back: "/merch-scene-dragon.webp",      accent: "#E6B23A", front: "/merch-front-dragon.jpg", blurb: "The red dragon brooding over its glittering hoard." },
@@ -160,15 +160,15 @@ export default function Shop() {
                 </div>
                 <div className="mt-3 text-[11px] font-bold uppercase tracking-wider text-white/40">{t("Sizes")} {SIZES.join(" · ")}</div>
                 <a
-                  href={SHOPIFY_URL}
+                  href={productUrl(d.key)}
                   target="_blank"
                   rel="noopener noreferrer"
                   data-testid={`shop-buy-${d.key}`}
-                  onClick={() => trackEvent("shop_shopify_click", { design: d.key, placement: "design_card" })}
+                  onClick={() => trackEvent("shop_shopify_click", { design: d.key, placement: "design_card", product: hasProduct(d.key) })}
                   className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full font-bold text-black transition-transform hover:-translate-y-0.5 hover:brightness-110"
                   style={{ backgroundColor: d.accent, padding: "0.65rem 1rem" }}
                 >
-                  {t("Buy on Shopify")} <ExternalLink className="h-4 w-4" />
+                  {hasProduct(d.key) ? t("Buy on Shopify") : t("Browse the store")} <ExternalLink className="h-4 w-4" />
                 </a>
                 <button
                   data-testid={`shop-notify-${d.key}`}
