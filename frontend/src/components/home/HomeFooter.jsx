@@ -36,7 +36,7 @@ export function HomeFooter({ light }) {
           >
             <span aria-hidden="true">★</span> Veteran-owned & managed <span aria-hidden="true">★</span>
           </p>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 whitespace-nowrap">
             <a
               href="/terms"
               data-testid="terms-link"
@@ -67,6 +67,14 @@ export function HomeFooter({ light }) {
               className={`font-sans text-[11px] font-semibold underline-offset-4 transition-colors hover:underline ${light ? "text-[#6E6355] hover:text-[#2A2118]" : "text-[#8A8F95] hover:text-white"}`}
             >
               {t("Sound Credits")}
+            </a>
+            <span className={light ? "text-[#C8B79A]" : "text-[#3A3A3A]"}>·</span>
+            <a
+              href="/updates"
+              data-testid="whats-new-link"
+              className={`font-sans text-[11px] font-semibold underline-offset-4 transition-colors hover:underline ${light ? "text-[#6E6355] hover:text-[#2A2118]" : "text-[#8A8F95] hover:text-white"}`}
+            >
+              {t("What's new")}
             </a>
           </div>
           <FeedbackDialog light={light} />

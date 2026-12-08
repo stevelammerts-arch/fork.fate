@@ -22,6 +22,7 @@ import Wall from "./pages/Wall";
 import Leaderboard from "./pages/Leaderboard";
 import LegalPage from "./pages/LegalPage";
 import Shop from "./pages/Shop";
+import Updates from "./pages/Updates";
 import { Toaster } from "./components/ui/sonner";
 import { LangProvider } from "./i18n/i18n";
 import InstallHelper from "./components/InstallHelper";
@@ -59,6 +60,7 @@ function App() {
           <Route path="/d/:code" element={<Duel />} />
           <Route path="/bingo" element={<Bingo />} />
           <Route path="/shop" element={<Shop />} />
+          <Route path="/updates" element={<Updates />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="/sponsor/success" element={<SponsorStatus />} />
           <Route path="/sponsor/cancelled" element={<SponsorStatus cancelled />} />
