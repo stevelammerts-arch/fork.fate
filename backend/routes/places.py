@@ -198,6 +198,8 @@ _CUISINE_TYPE_HINTS = {
     "sushi": ("sushi", "japanese"), "indian": ("indian",), "thai": ("thai",), "korean": ("korean",),
     "vietnamese": ("vietnamese", "pho"), "filipino": ("filipino",), "malaysian": ("malaysian",),
     "indonesian": ("indonesian",), "chicken wings": ("wing", "chicken"), "fried chicken": ("chicken",),
+    # personal care under Shops: Google types hair_salon / barber_shop / beauty_salon
+    "hair salon": ("hair", "salon", "beauty"), "barber shop": ("barber",),
     "burgers": ("hamburger", "burger"), "steakhouse": ("steak",), "diner": ("diner",),
     "southern": ("southern", "soul"), "soul food": ("soul", "southern"), "cajun": ("cajun", "creole"),
     "mediterranean": ("mediterranean",), "greek": ("greek",), "spanish": ("spanish", "tapas"),
@@ -302,7 +304,7 @@ def _place_to_result(p: dict, req: PlacesSearchRequest, lat: float, lng: float, 
     # Lighthouse Restaurant" under Lighthouses).
     if req.category in ("shops", "explore", "fuel"):
         ptype = (p.get("primaryType") or "").lower()
-        if any(k in ptype for k in _NON_SHOP_TYPES):
+        if any(k in ptype for k in _NON_SHOP_TYPES) and "barber" not in ptype:  # "barber_shop" contains "bar"
             return None
     photos = p.get("photos") or []
     photo_url = f"/api/places/photo?name={quote_plus(photos[0]['name'])}" if photos else ""

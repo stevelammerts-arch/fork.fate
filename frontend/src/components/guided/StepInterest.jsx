@@ -10,7 +10,7 @@ export function StepInterest({ gt, onPick }) {
     { key: "drinks", label: t("Drinks"), sub: t("Coffee, boba, more"), Icon: Wine },
     { key: "bars", label: t("Bars"), sub: t("Cocktails & nightlife"), Icon: Beer },
     { key: "desserts", label: t("Desserts"), sub: t("Something sweet"), Icon: IceCream },
-    { key: "shops", label: t("Shops"), sub: t("Antiques, thrift & more"), Icon: ShoppingBag },
+    { key: "shops", label: t("Shops"), sub: t("Antiques, salons & more"), Icon: ShoppingBag },
     { key: "fuel", label: t("Fuel & Go"), sub: t("Gas, EV & getting around"), Icon: Fuel },
     { key: "explore", label: t("Explore"), sub: t("Parks, trails & fun"), Icon: Mountain },
     { key: "stay", label: t("Stay"), sub: t("Camping & lodging"), Icon: Tent },

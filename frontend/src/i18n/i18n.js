@@ -68,6 +68,9 @@ export const ES = {
   "You're on the list! We'll add you to the Android beta shortly. 🎉": "¡Estás en la lista! Te añadiremos a la beta de Android pronto. 🎉",
   "Feature your business here": "Anuncia tu negocio aquí",
   "Antiques, thrift & more": "Antigüedades, segunda mano y más",
+  "Antiques, salons & more": "Antigüedades, salones y más",
+  "Hair Salon": "Peluquería",
+  "Barber Shop": "Barbería",
   "Gas & EV charging": "Gasolina y carga eléctrica",
 
   // Hero
