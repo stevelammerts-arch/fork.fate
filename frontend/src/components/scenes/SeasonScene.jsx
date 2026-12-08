@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { SummerBallHeist, SummerCrabHeist, SummerGullHeist, SummerPoopHeist, SnowmanHeist, CardinalTipHeist, OwlHeist, SpringPetalHeist, WinterStashHeist } from "./seasonHeists";
 import { Fireflies } from "./Fireflies";
+import HolidayMarketLayer from "./HolidayMarketLayer";
+import { isHolidaySeason } from "../../pages/homeConstants";
 import { tapSound } from "../../lib/tapFx";
 import { foundSecret } from "../../lib/secretTrophies";
 
@@ -496,6 +498,7 @@ export function SeasonScene({ theme, cfg, heistEpoch = 0 }) {
     {theme === "summer" && <SummerPoopHeist key={`pph-${heistEpoch}`} />}
     {theme === "winter" && <SnowmanHeist key={`sh-${heistEpoch}`} />}
     {theme === "winter" && <CardinalTipHeist key={`cth-${heistEpoch}`} />}
+    {theme === "winter" && isHolidaySeason() && <HolidayMarketLayer />}
     {theme === "fall" && <OwlHeist key={`oh-${heistEpoch}`} />}
     {theme === "fall" && <Fireflies />}
     {theme === "fall" && <WinterStashHeist key={`wsh-${heistEpoch}`} />}

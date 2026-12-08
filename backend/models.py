@@ -26,6 +26,7 @@ class Restaurant(BaseModel):
     grubhub_url: str = ""
     order_url: str = ""
     open_now: bool = True
+    closes_at: Optional[str] = None
     status: str = "approved"  # "approved" | "pending" (community submissions await review)
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 

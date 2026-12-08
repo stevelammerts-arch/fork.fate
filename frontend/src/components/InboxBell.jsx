@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { Bell, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
+import { announceUpdates } from "../lib/whatsNew";
 import { readInbox, markAllRead, clearInbox, removeMessage, runInboxAction, INBOX_TABS } from "../lib/inbox";
 import { useLang } from "../i18n/i18n";
 
@@ -91,6 +92,7 @@ export default function InboxBell() {
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState("all");
   const tucked = useScrollTucked();
+  useEffect(() => { const id = setTimeout(announceUpdates, 4000); return () => clearTimeout(id); }, []);
   const unread = list.filter((m) => !m.read).length;
   const shown = tab === "all" ? list : list.filter((m) => (m.category || "news") === tab);
   if (pathname.startsWith("/admin") || pathname.startsWith("/dev")) return null;

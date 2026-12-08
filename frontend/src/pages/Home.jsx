@@ -42,7 +42,7 @@ import { haptic } from "../lib/pwa";
 import confetti from "canvas-confetti";
 import {
   readStreak, bumpStreak, streakMilestone,
-  FOOD_CUISINES, FOOD_GROUPS, DRINK_CUISINES, DESSERT_CUISINES, BAR_CUISINES, BAR_GROUPS, BAR_GROUPS_SEASONAL, SHOP_CUISINES, SHOP_GROUPS, FUEL_CUISINES, FUEL_GROUPS, EXPLORE_CUISINES, EXPLORE_GROUPS, STAY_CUISINES, SALON_CUISINES, CRAWL_TYPES, crawlLabelForType, orderCrawlRoute,
+  FOOD_CUISINES, FOOD_GROUPS, DRINK_CUISINES, DESSERT_CUISINES, BAR_CUISINES, BAR_GROUPS, BAR_GROUPS_SEASONAL, FOOD_GROUPS_SEASONAL, SHOP_CUISINES, SHOP_GROUPS, FUEL_CUISINES, FUEL_GROUPS, EXPLORE_CUISINES, EXPLORE_GROUPS, STAY_CUISINES, SALON_CUISINES, CRAWL_TYPES, crawlLabelForType, orderCrawlRoute,
 } from "./homeConstants";
 import { useTheme } from "../hooks/useTheme";
 import { useLang } from "../i18n/i18n";
@@ -366,7 +366,7 @@ export default function Home() {
   // "Create your own" crawl — holds the custom label for the reveal window.
   const [customCrawl, setCustomCrawl] = useState(null);
 
-  const activeCuisineGroups = mode === "explore" ? EXPLORE_GROUPS : mode === "food" ? FOOD_GROUPS : mode === "bars" ? BAR_GROUPS_SEASONAL : mode === "fuel" ? FUEL_GROUPS : mode === "shops" ? SHOP_GROUPS : null;
+  const activeCuisineGroups = mode === "explore" ? EXPLORE_GROUPS : mode === "food" ? FOOD_GROUPS_SEASONAL : mode === "bars" ? BAR_GROUPS_SEASONAL : mode === "fuel" ? FUEL_GROUPS : mode === "shops" ? SHOP_GROUPS : null;
   const cuisineList = mode === "food" ? FOOD_CUISINES : mode === "drinks" ? DRINK_CUISINES : mode === "bars" ? BAR_CUISINES : mode === "desserts" ? DESSERT_CUISINES : mode === "shops" ? SHOP_CUISINES : mode === "explore" ? EXPLORE_CUISINES : mode === "stay" ? STAY_CUISINES : FUEL_CUISINES;
   // Outdoor recreation and lodging are genuinely further out than dinner — a state
   // park or campground 80 miles away is a reasonable weekend answer, a taco place

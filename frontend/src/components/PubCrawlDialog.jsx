@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "./ui/dialog";
-import { Beer, MapPin, Star, Shuffle, ExternalLink, X, Share2, Trophy, Users, Check, Navigation, LocateFixed, ChevronDown, ListOrdered, Map as MapIcon, Flame } from "lucide-react";
+import { Beer, MapPin, Star, Shuffle, ExternalLink, X, Share2, Trophy, Users, Check, Navigation, LocateFixed, ChevronDown, ListOrdered, Map as MapIcon, Flame, Image as ImageIcon, Clock } from "lucide-react";
 import { toast } from "sonner";
 import { trackEvent } from "../lib/analytics";
 import CrawlBadgeDialog from "./CrawlBadgeDialog";
 import CrawlMap from "./CrawlMap";
-import { orderCrawlRoute as orderRoute, crawlHaversine as haversine } from "../pages/homeConstants";
+import { orderCrawlRoute as orderRoute, crawlHaversine as haversine, isHolidaySeason } from "../pages/homeConstants";
+import { shareCrawlCard } from "../lib/crawlCard";
 import { useLang } from "../i18n/i18n";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -32,6 +33,13 @@ const dirUrl = (from, to) =>
 // Opens a "crawl" window: nearby spots ordered into a followable route. Can be
 // shared with the group via a short link, and progress can be checked off (manual
 // or auto via GPS) as the crew conquers each stop.
+// Minutes until a stop closes (Google nextCloseTime), only when within the hour.
+const minsToClose = (s, now) => {
+  if (!s.closes_at) return null;
+  const m = Math.round((Date.parse(s.closes_at) - now) / 60000);
+  return m > 0 && m <= 60 ? m : null;
+};
+
 export default function PubCrawlDialog({ open, onClose, results, mode, origin, destination, shared = false, crawlLabel = "", initialStops = null, code = null, onReshuffle = null }) {
   const { t } = useLang();
   const maxStops = Math.min(6, results.length);
@@ -46,6 +54,13 @@ export default function PubCrawlDialog({ open, onClose, results, mode, origin, d
   const [crewPos, setCrewPos] = useState([]); // other crew members' live pins
   const [sharing, setSharing] = useState(false);
   const [badgeOpen, setBadgeOpen] = useState(false);
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    if (!open) return undefined;
+    setNow(Date.now());
+    const id = setInterval(() => setNow(Date.now()), 60000);
+    return () => clearInterval(id);
+  }, [open]);
   const [crawlCode, setCrawlCode] = useState(code || null);
   const [completion, setCompletion] = useState({ stops: 0, duration: null, verified: false, distance: null });
   const watchRef = useRef(null);
@@ -451,6 +466,16 @@ export default function PubCrawlDialog({ open, onClose, results, mode, origin, d
               {t("Arrived? Tap the numbered circle on a stop to check it off.")}
             </p>
           )}
+          {(() => {
+            // Markets keep short hours: warn the crew while there's still time to go first.
+            const m = stops.find((s) => !visited[s.id] && /market/i.test(s.cuisine || "") && minsToClose(s, now) != null);
+            return m ? (
+              <p className="mt-2 flex items-start gap-2 rounded-xl border border-[#F2C14E] bg-[#FFF7E0] p-2.5 text-xs font-semibold text-[#7A5200]" data-testid="crawl-closing-alert">
+                <Clock className="mt-0.5 h-4 w-4 shrink-0" />
+                {t("Heads up:")} {m.name} {t("closes in")} {minsToClose(m, now)} {t("min — go there first.")}
+              </p>
+            ) : null;
+          })()}
 
           <div className="mt-3 space-y-0">
             {stops.map((s, i) => {
@@ -482,6 +507,7 @@ export default function PubCrawlDialog({ open, onClose, results, mode, origin, d
                         {s.cuisine ? <span>· {s.cuisine}</span> : null}
                         {s.distance != null ? <span className="inline-flex items-center gap-1">· <MapPin className="h-3 w-3" />{s.distance} mi</span> : null}
                         {typeof s.open_now === "boolean" ? <span className={s.open_now ? "text-[#2E7D32]" : "text-[#9AA0A6]"}>· {s.open_now ? t("Open") : t("Closed")}</span> : null}
+                        {!done && minsToClose(s, now) != null ? <span className="font-bold text-[#B26A00]" data-testid={`crawl-closing-${i}`}>· {t("Closes in")} {minsToClose(s, now)} min</span> : null}
                       </p>
                     </div>
                     {safeHttp(s.google_url) && (
@@ -551,6 +577,15 @@ export default function PubCrawlDialog({ open, onClose, results, mode, origin, d
             <button onClick={shareCrawl} disabled={!stops.length || sharing} data-testid="crawl-share-button"
               className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#E01E26] px-3 py-2 text-xs font-bold text-white hover:bg-[#FF2E38] disabled:opacity-40 sm:px-5 sm:py-3 sm:text-sm">
               <Share2 className="h-4 w-4" /> {sharing ? t("Creating link…") : t("Share with group")}
+            </button>
+            <button
+              onClick={() => shareCrawlCard({ label, stops, visited, festive: /holiday|christmas/i.test(label) || isHolidaySeason() })}
+              disabled={!stops.length}
+              aria-label={t("Share a crawl postcard")}
+              data-testid="crawl-postcard-button"
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#E2E4E7] bg-white px-3 py-2 text-xs font-bold text-[#0E0E0E] hover:bg-[#EDEEF0] disabled:opacity-40 sm:px-4 sm:py-3 sm:text-sm"
+            >
+              <ImageIcon className="h-4 w-4" /> {t("Postcard")}
             </button>
           </div>
 

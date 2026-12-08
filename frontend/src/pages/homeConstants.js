@@ -327,7 +327,17 @@ export const CRAWL_TYPES = [
     { category: "shops", cuisines: ["Christmas Market"] },
     { category: "bars", cuisines: ["Holiday Pop-up Bar"] },
   ] },
-  { key: "themed", label: "Themed Night", mode: "food", cuisine: "Themed Restaurant", crawl: "Themed Night Out", legs: [
+  { key: "dessert", label: "Desserts", mode: "desserts", cuisine: "Chocolate", crawl: "Dessert Crawl", valentine: true, legs: [
+    { category: "desserts", cuisines: ["Chocolate"] },
+    { category: "desserts", cuisines: ["Macarons", "Cupcakes"] },
+    { category: "desserts", cuisines: ["Gelato", "Ice Cream"] },
+  ] },
+  { key: "sweetheart", label: "Sweetheart", mode: "food", cuisine: "Themed Restaurant", crawl: "Sweetheart Crawl", valentine: true, legs: [
+    { category: "food", cuisines: ["Fine Dining", "Themed Restaurant"] },
+    { category: "desserts", cuisines: ["Chocolate", "Cheesecake"] },
+    { category: "bars", cuisines: ["Wine Bar"] },
+  ] },
+  { key: "themed", label: "Themed Night", valentine: true, mode: "food", cuisine: "Themed Restaurant", crawl: "Themed Night Out", legs: [
     { category: "food", cuisines: ["Themed Restaurant"] },
     { category: "bars", cuisines: ["Themed Bar", "Pop-up Bar"] },
   ] },
@@ -337,8 +347,12 @@ export const isHolidaySeason = (d = new Date()) => {
   const m = d.getMonth(), day = d.getDate();
   return (m === 10 && day >= 15) || m === 11 || (m === 0 && day <= 6);
 };
-const seasonalFirst = (list, test) => (isHolidaySeason() ? [...list.filter(test), ...list.filter((x) => !test(x))] : list);
-export const CRAWL_TYPES_SEASONAL = seasonalFirst(CRAWL_TYPES, (ct) => ct.seasonal);
+// Valentine spotlight (Feb 1 – 14): themed restaurants + dessert crawls lead.
+export const isValentineSeason = (d = new Date()) => d.getMonth() === 1 && d.getDate() <= 14;
+const lead = (on, list, test) => (on ? [...list.filter(test), ...list.filter((x) => !test(x))] : list);
+const seasonalFirst = (list, test) => lead(isHolidaySeason(), list, test);
+export const CRAWL_TYPES_SEASONAL = lead(isValentineSeason(), seasonalFirst(CRAWL_TYPES, (ct) => ct.seasonal), (ct) => ct.valentine);
+export const FOOD_GROUPS_SEASONAL = lead(isValentineSeason(), FOOD_GROUPS, (g) => g.label === "Pop-ups & Themed");
 // Personal-care chips: walk-in wording + the Fresh Cut trophy key off these.
 export const BAR_GROUPS_SEASONAL = seasonalFirst(BAR_GROUPS, (g) => g.label === "Pop-ups & Themed")
   .map((g) => (g.label === "Pop-ups & Themed" ? { ...g, items: seasonalFirst(g.items, (c) => /holiday|christmas/i.test(c)) } : g));

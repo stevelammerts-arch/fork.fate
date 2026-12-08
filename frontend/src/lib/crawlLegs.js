@@ -38,4 +38,8 @@ function pickPerLeg(lists) {
 }
 
 /** "New crawl" re-deal for a multi-leg crawl from the results already fetched. */
-export const reshuffleLegs = (legs, results) => pickPerLeg(legs.map((leg) => results.filter((r) => r.category === leg.category)));
+export const reshuffleLegs = (legs, results) => pickPerLeg(legs.map((leg) => {
+  const inCat = results.filter((r) => r.category === leg.category);
+  const exact = inCat.filter((r) => leg.cuisines.includes(r.cuisine));
+  return exact.length ? exact : inCat;
+}));

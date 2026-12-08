@@ -98,7 +98,7 @@ def merge_sponsors(sponsors, items):
 _PLACES_FIELD_MASK = (
     "places.displayName,places.rating,places.priceLevel,places.primaryType,"
     "places.formattedAddress,places.location,places.photos,places.googleMapsUri,"
-    "places.currentOpeningHours.openNow"
+    "places.currentOpeningHours.openNow,places.currentOpeningHours.nextCloseTime"
 )
 
 
@@ -352,6 +352,8 @@ def _place_to_result(p: dict, req: PlacesSearchRequest, lat: float, lng: float, 
         "grubhub_url": grubhub_url(name, address),
         "order_url": order_url(name, address),
         "open_now": (p.get("currentOpeningHours") or {}).get("openNow", True),
+        # ISO UTC instant it next closes (crawl "closing soon" alerts); None = 24h / unknown
+        "closes_at": (p.get("currentOpeningHours") or {}).get("nextCloseTime"),
     }
 
 
