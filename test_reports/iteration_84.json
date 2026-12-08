@@ -1,0 +1,28 @@
+{
+  "summary": "Frontend-only test of the Holiday Market Crawl, Themed Night Out crawl, seasonal ordering, Market Day trophy, plus regressions. Playwright at desktop 1920 against the public URL. All requested features PASS. (1) Crawl chips: the first is crawl-type-holiday (December), and crawl-type-themed exists (last). (2) Holiday Markets crawl at ZIP 10001 made 3 parallel searches: shops [Christmas Market], desserts [Hot Chocolate], bars [Holiday Pop-up Bar]. The two market legs shared one request. 3 deals plus 2 reshuffles all gave 4 distinct stops in order Christmas Market -> Hot Chocolate -> a different Christmas Market -> Holiday Pop-up Bar. Example: SoHo Trees -> Spot Dessert Bar -> Union Square Holiday Market -> Pete's Tavern. 'New crawl' made 0 new searches. (3) Themed Night crawl at 90210 gave 2 stops: Mel's Drive-In Hollywood (Themed Restaurant) -> Frosty's Christmas Bar LA (Pop-up Bar), 0.3 mi apart. The reshuffle gave Toi On Sunset -> Surly Goat (Themed Bar). (4) Bars > Narrow it: 'Pop-ups & Themed' is the first group. Its chips are Christmas Bar, Holiday Pop-up Bar, Pop-up Bar, Themed Bar. (5) /secrets lists the Market Day hint; peeking shows realm 'Out in the world'. A GPS check-in with a mocked location on a Food card (Trattoria Bianca) gave points but no trophy. A check-in on a Shops/Christmas Market card (SoHo Trees: Christmas Trees and Market) gave the +50 toast, inbox 'Secret trophy: “Market Day”' and ff_secrets_found.market-day. (6) Regressions: the Pubs crawl gives 6 Pub stops. The Glow Up crawl gives Barber -> Coffee -> Diner and its reshuffle keeps that order. Shops groups (Markets first, Salon & Self-Care, ...) open, and the Christmas Market chip selects. About 11 Google searches used.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "critical_code_review_comments": [
+    "Filters.jsx CollapsibleGroup sorts items alphabetically ([...items].sort(localeCompare)), so the seasonalFirst reordering of chips inside the 'Pop-ups & Themed' group in BAR_GROUPS_SEASONAL has no effect. Holiday Pop-up Bar and Christmas Bar only come first because they sort first alphabetically. The display order is 'Christmas Bar, Holiday Pop-up Bar', not the code order. If chip order matters, skip the sort for seasonal groups.",
+    "Search quality (minor): 'Christmas Market' results at 10001 are mostly Christmas tree lots (SoHo Trees, Romp Family Christmas Trees, Santa Shack Christmas Trees, 'Christmas Trees'). A tree lot was stop 1 in 3 of 4 deals. The hint fragments ('christmas', 'holiday', 'market', 'village', 'winter') let these through. Chelsea Market (a food hall) also passes. Consider a query override ('christmas market holiday market winter village') and/or excluding 'tree' names.",
+    "Search quality (minor): 'Holiday Pop-up Bar' and 'Themed Restaurant'/'Themed Bar' have no _CUISINE_TYPE_HINTS, so ordinary pubs (Pete's Tavern, Oscar Wilde, Paddy Maguire's, Churchill Tavern) and ordinary restaurants (The Rooftop Beverly Hills, The Front Yard) are labelled with these chips. 'Hot Chocolate' at 10001 also returns far-off NJ 'Chocolate House' branches. The nearest-3 pick keeps those out of crawls.",
+    "crawlLegs.searchCrawlLegs: the 'all' de-dup Map keeps the last copy of a place. If the same place comes back for two different leg categories, its category is overwritten, which could drop it from reshuffleLegs for the earlier leg. This is an edge case with low impact.",
+    "Data note: 'E2E Test Diner' (American) showed up in live food results for 10001 during the Glow Up crawl. It looks like leftover test data from an earlier run. It is not in the repo; check the DB for user-submitted spots."
+  ],
+  "test_report_links": [],
+  "action_items": [
+    "Optional: tighten the 'Christmas Market' search so it doesn't return Christmas tree lots, and add hints for Holiday Pop-up Bar, Themed Bar and Themed Restaurant",
+    "Optional: stop CollapsibleGroup's alphabetical sort from overriding the seasonal chip order (or remove the no-op ordering)",
+    "Optional: find and remove the 'E2E Test Diner' record if it is test data"
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped per request)", "frontend": "100%"},
+  "seed_data_creation": "None. Only browser localStorage was changed (ff_secrets_found, ff_inbox, check-in keys) in the Playwright context.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Onboarding: set the localStorage keys, click theme-welcome-option-dark, then mode-chooser-crawls or mode-chooser-solo, then 'Skip intro'. In solo mode, Playwright clicks on spin-roulette-button fail with 'outside of viewport'; use a JS click (document.querySelector(sel).click()) for the mode-*, filters-toggle, cuisine-group-*, cuisine-filter-* and spin-roulette-button elements. For crawl reshuffle, wait for crawl-stop-0 to be detached and then attached again. Check-in: read data-lat and data-lng from [data-testid=fate-checkin-button], then page.context.grant_permissions(['geolocation']) and set_geolocation. The /secrets Market Day card is secret-20 and its peek button is secret-reveal-20."
+}
