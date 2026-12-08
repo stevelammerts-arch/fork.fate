@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { MapPin, CheckCircle2, Loader2 } from "lucide-react";
 import { EARN, claimCheckin, checkedInToday } from "../../lib/points";
 import { foundSecret } from "../../lib/secretTrophies";
-import { isSalonSpot } from "../../pages/homeConstants";
+import { isSalonSpot, isMarketSpot } from "../../pages/homeConstants";
 import { useLang } from "../../i18n/i18n";
 
 const RADIUS_M = 150;
@@ -44,6 +44,7 @@ export const CheckInButton = ({ card }) => {
         setDone(true);
         toast.success(`+${EARN.checkin} ${t("Fate Points")}`, { description: `${t("Checked in at")} ${card.name}`, duration: 6000 });
         if (isSalonSpot(card.cuisine)) foundSecret("fresh-cut");
+        if (isMarketSpot(card.cuisine)) foundSecret("market-day");
         if (res.weekBonus > 0) {
           setTimeout(() => {
             toast.success(`${t("Week streak")} x${res.weekStreak} — +${res.weekBonus} ${t("bonus Fate Points!")}`, {

@@ -321,8 +321,28 @@ export const CRAWL_TYPES = [
     { category: "drinks", cuisines: ["Coffee"] },
     { category: "food", cuisines: [] },
   ] },
+  { key: "holiday", label: "Holiday Markets", mode: "shops", cuisine: "Christmas Market", crawl: "Holiday Market Crawl", seasonal: true, legs: [
+    { category: "shops", cuisines: ["Christmas Market"] },
+    { category: "desserts", cuisines: ["Hot Chocolate"] },
+    { category: "shops", cuisines: ["Christmas Market"] },
+    { category: "bars", cuisines: ["Holiday Pop-up Bar"] },
+  ] },
+  { key: "themed", label: "Themed Night", mode: "food", cuisine: "Themed Restaurant", crawl: "Themed Night Out", legs: [
+    { category: "food", cuisines: ["Themed Restaurant"] },
+    { category: "bars", cuisines: ["Themed Bar", "Pop-up Bar"] },
+  ] },
 ];
+// Holiday season (Nov 15 – Jan 6): holiday crawl + holiday chips lead their lists.
+export const isHolidaySeason = (d = new Date()) => {
+  const m = d.getMonth(), day = d.getDate();
+  return (m === 10 && day >= 15) || m === 11 || (m === 0 && day <= 6);
+};
+const seasonalFirst = (list, test) => (isHolidaySeason() ? [...list.filter(test), ...list.filter((x) => !test(x))] : list);
+export const CRAWL_TYPES_SEASONAL = seasonalFirst(CRAWL_TYPES, (ct) => ct.seasonal);
 // Personal-care chips: walk-in wording + the Fresh Cut trophy key off these.
+export const BAR_GROUPS_SEASONAL = seasonalFirst(BAR_GROUPS, (g) => g.label === "Pop-ups & Themed")
+  .map((g) => (g.label === "Pop-ups & Themed" ? { ...g, items: seasonalFirst(g.items, (c) => /holiday|christmas/i.test(c)) } : g));
+export const isMarketSpot = (cuisine = "") => /market/i.test(cuisine);
 export const SALON_CUISINES = ["Hair Salon", "Barber Shop", "Nail Salon", "Day Spa", "Massage"];
 export const isSalonSpot = (cuisine = "") => /barber|salon|spa\b|massage/i.test(cuisine);
 export const crawlLabelForType = (key) => (CRAWL_TYPES.find((t) => t.key === key)?.crawl) || "Pub Crawl";

@@ -92,6 +92,12 @@ export const ES = {
   "Massage": "Masajes",
   "Glow Up": "Cambio de look",
   "Glow Up Crawl": "Ruta de cambio de look",
+  "Holiday Markets": "Mercados navideños",
+  "Holiday Market Crawl": "Ruta de mercados navideños",
+  "Themed Night": "Noche temática",
+  "Themed Night Out": "Noche temática",
+  "Market Day": "Día de mercado",
+  "Fresh Cut": "Corte fresco",
   "Open now · walk-ins": "Abierto ahora · sin cita",
   "Gas & EV charging": "Gasolina y carga eléctrica",
 

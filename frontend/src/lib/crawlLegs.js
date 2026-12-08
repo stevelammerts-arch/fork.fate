@@ -6,12 +6,15 @@ const dist2 = (a, b) => (a.lat - b.lat) ** 2 + ((a.lng - b.lng) * Math.cos((a.la
 /** Multi-leg crawl (e.g. Glow Up): one search per leg, one random stop from each,
  *  kept in leg order. Legs with no results are skipped. */
 export async function searchCrawlLegs(legs, where) {
-  const lists = await Promise.all(legs.map((leg) =>
-    axios.post(`${API}/places/search`, { ...where, category: leg.category, cuisines: leg.cuisines })
+  const seen = {}; // legs repeating a search (two market stops) share one request
+  const lists = await Promise.all(legs.map((leg) => {
+    const k = `${leg.category}|${leg.cuisines.join(",")}`;
+    seen[k] = seen[k] || axios.post(`${API}/places/search`, { ...where, category: leg.category, cuisines: leg.cuisines })
       .then(({ data }) => (data.restaurants || []).map((r) => ({ ...r, category: r.category || leg.category })))
-      .catch(() => []),
-  ));
-  return { all: lists.flat(), ordered: pickPerLeg(lists) };
+      .catch(() => []);
+    return seen[k];
+  }));
+  return { all: [...new Map(lists.flat().map((r) => [r.place_id || r.name, r])).values()], ordered: pickPerLeg(lists) };
 }
 
 /** One random stop per leg list, in order, never repeating a place. */

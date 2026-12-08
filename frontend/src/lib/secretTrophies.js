@@ -28,6 +28,7 @@ export const SECRETS = [
   { id: "dragon-roar", title: "Cavern Waker", hint: "Dare a tap on the hoard-keeper's crown — the whole cavern answers.", realm: "Dragon's Hoard" },
   { id: "neon-sign", title: "Loose Wire", hint: "Even the sky's brightest sign has a loose wire.", realm: "Cyberscape" },
   { id: "car-dodge", title: "Traffic Hazard", hint: "Skyline traffic swerves for no one — except your finger.", realm: "Cyberscape" },
+  { id: "market-day", title: "Market Day", hint: "Let fate send you to a farmers, flea or Christmas market — then check in among the stalls.", realm: "Out in the world" },
   { id: "fresh-cut", title: "Fresh Cut", hint: "Let fate choose your barber, salon or spa — then check in from the chair.", realm: "Out in the world" },
 ];
 

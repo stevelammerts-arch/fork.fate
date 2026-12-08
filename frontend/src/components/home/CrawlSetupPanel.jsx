@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { useRef, useState } from "react";
 import { Slider } from "../ui/slider";
 import { useLang } from "../../i18n/i18n";
-import { CRAWL_TYPES, SPIN_TAP } from "../../pages/homeConstants";
+import { CRAWL_TYPES_SEASONAL as CRAWL_TYPES, SPIN_TAP } from "../../pages/homeConstants";
 
 /** Crawl setup: crawl-type picker, start / optional end point, radius, and
  * the Deal-a-Crawl button. Extracted verbatim from Home.jsx (2026-02 split),
