@@ -8,13 +8,21 @@ function stamp(ctx, x, y, color) {
   ctx.rotate(-0.2);
   ctx.strokeStyle = color;
   ctx.lineWidth = 5;
-  ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, 50, 0, Math.PI * 2); ctx.stroke();
   ctx.fillStyle = color;
-  ctx.font = "bold 20px Georgia, serif";
+  ctx.font = "bold 18px Georgia, serif";
   ctx.textAlign = "center";
   ctx.fillText("CHECKED", 0, -2);
   ctx.fillText("IN", 0, 20);
   ctx.restore();
+}
+
+// Trim to fit maxW pixels with an ellipsis.
+function fit(ctx, text, maxW) {
+  if (ctx.measureText(text).width <= maxW) return text;
+  let t = text;
+  while (t.length > 1 && ctx.measureText(`${t}…`).width > maxW) t = t.slice(0, -1);
+  return `${t.trimEnd()}…`;
 }
 
 function lights(ctx) {
@@ -40,6 +48,7 @@ export async function crawlCardBlob({ label, stops, visited, festive }) {
     for (let i = 0; i < 140; i++) { ctx.beginPath(); ctx.arc((i * 137) % W, (i * 89) % H, (i % 3) + 1.5, 0, Math.PI * 2); ctx.fill(); }
     lights(ctx);
   }
+  if (festive) { ctx.fillStyle = "rgba(20,36,27,0.92)"; ctx.fillRect(60, 120, W - 120, 230); }
   const accent = festive ? "#E8232B" : "#E01E26";
   ctx.textAlign = "left";
   ctx.fillStyle = festive ? "#F2C14E" : accent;
@@ -47,7 +56,7 @@ export async function crawlCardBlob({ label, stops, visited, festive }) {
   ctx.fillText(festive ? "FORK·FATE · HOLIDAY EDITION" : "FORK·FATE", 80, 170);
   ctx.fillStyle = "#FFFFFF";
   ctx.font = "bold 76px Georgia, serif";
-  ctx.fillText(label.slice(0, 22), 80, 260);
+  ctx.fillText(fit(ctx, label, W - 160), 80, 260);
   const done = stops.filter((s) => visited[s.id]).length;
   ctx.fillStyle = "rgba(255,255,255,0.65)";
   ctx.font = "34px Helvetica, Arial, sans-serif";
@@ -55,7 +64,7 @@ export async function crawlCardBlob({ label, stops, visited, festive }) {
   const rowH = Math.min(150, 860 / Math.max(stops.length, 1));
   stops.forEach((s, i) => {
     const y = 400 + i * rowH;
-    ctx.fillStyle = "rgba(255,255,255,0.06)";
+    ctx.fillStyle = festive ? "rgba(20,36,27,0.92)" : "rgba(30,30,30,0.92)";
     ctx.fillRect(70, y, W - 140, rowH - 18);
     ctx.fillStyle = visited[s.id] ? (festive ? "#2E9E5B" : "#2E7D32") : accent;
     ctx.beginPath(); ctx.arc(130, y + (rowH - 18) / 2, 30, 0, Math.PI * 2); ctx.fill();
@@ -64,11 +73,11 @@ export async function crawlCardBlob({ label, stops, visited, festive }) {
     ctx.textAlign = "center"; ctx.fillText(String(i + 1), 130, y + (rowH - 18) / 2 + 11);
     ctx.textAlign = "left";
     ctx.font = "bold 40px Georgia, serif";
-    ctx.fillText((s.name || "").slice(0, 26), 190, y + (rowH - 18) / 2 - 2);
+    ctx.fillText(fit(ctx, s.name || "", W - 400), 190, y + (rowH - 18) / 2 - 2);
     ctx.fillStyle = "rgba(255,255,255,0.55)";
     ctx.font = "26px Helvetica, Arial, sans-serif";
-    ctx.fillText((s.cuisine || "").slice(0, 40), 190, y + (rowH - 18) / 2 + 34);
-    if (visited[s.id]) stamp(ctx, W - 150, y + (rowH - 18) / 2, festive ? "#F2C14E" : "#2E7D32");
+    ctx.fillText(fit(ctx, s.cuisine || "", W - 400), 190, y + (rowH - 18) / 2 + 34);
+    if (visited[s.id]) stamp(ctx, W - 140, y + (rowH - 18) / 2, festive ? "#F2C14E" : "#2E7D32");
   });
   ctx.fillStyle = accent;
   ctx.font = "bold 40px Georgia, serif";

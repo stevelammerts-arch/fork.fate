@@ -1,0 +1,39 @@
+{
+  "summary": "Tested the holiday market layer, What's new, crawl postcard, closing-soon alert, Valentine spotlight and regressions (frontend + backend). Ran Playwright at 1920 and 390 against the public URL, plus a backend pytest and a node unit check. Every requested flow works. One real UI bug: the per-row 'Closes in N min' chip gets clipped by the row's truncate. (1) Winter realm: the market layer and stall render, with 11 .ff-market-light dots running ffMarketTwinkle. Both webp images load. Tapping the cocoa shows the speech bubble ('Sip slow — fate's still steeping.'), and it is gone after 3s. No layer in the dark realm. (2) What's new: on a fresh device exactly 1 News message arrives after 4s ('New: holiday markets & cocoa'). With seen=['2026-12-replays'], 3 arrive (holiday, popups, salons), newest on top. Reloading adds no duplicates. 'Try it' goes to / and 'See the gear' goes to /shop. (3) Postcard: clicking downloads fork-fate-crawl.png with the festive skin and lists all 4 stops. After checking off stop 1, the second PNG shows '1/4 stops checked in' and a CHECKED IN stamp on stop 1. No console errors. (4) Closing-soon: I mocked closes_at=now+30min on the Christmas Market results with page.route. crawl-closing-0 and crawl-closing-2 appear, and crawl-closing-alert names the first unvisited market stop. After checking off stop 0, the alert moves to the next market and crawl-closing-0 goes away. (5) Valentine: a node unit check with faked dates puts dessert, sweetheart and themed first on Feb 5, along with the food group 'Pop-ups & Themed'. Feb 15, December and July are not affected. Edge dates are right: Feb 1 and Feb 14 are true, Jan 31 and Feb 15 are false. Holiday season runs Nov 15 to Jan 6. In December the crawl chips start with holiday, and the dessert and sweetheart chips exist. Dessert crawl at 10001 makes 3 dessert searches and gives Chocolate DIP -> Mille-Feuille (Macarons) -> Figo il Gelato. Sweetheart gives Mastro's (Fine Dining) -> Bluestreet (Cheesecake) -> Same Same Wine Bar. (6) Regressions: the inbox bell and tabs work, and the Holiday Markets and Glow Up crawls build (Barber -> Coffee -> Pizza). Backend: live Google results include closes_at as an ISO string (e.g. pubs 2026-12-08T07:00:00Z), or null when closed or open 24h. Curated fallback rows leave the closes_at key out completely; the frontend handles this. About 6 Google searches used.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/places/search (curated fallback)", "issue": "Curated rows have no closes_at key; Google rows have closes_at (string or null). The schema is inconsistent (the frontend copes). Consider adding closes_at: null to curated rows."},
+      {"endpoint": "sponsors / curated data", "issue": "'E2E Test Diner' (left over from an earlier test) shows in the public SPONSORS ticker and curated results. It is not my data; flag it for manual cleanup."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "PubCrawlDialog stop row", "issue": "The 'Closes in N min' chip is inside the <p class='truncate'> meta line, so it gets clipped. Desktop 1920: only '· Open · C' is visible. Mobile 390: fully hidden (chip left=334px, row text right edge=241px). The key information is invisible, and only the market banner shows it. Move the chip onto its own line or next to the name, or drop truncate from that line.", "selector": "[data-testid^=crawl-closing-]", "priority": "HIGH"},
+      {"component": "PubCrawlDialog footer (mobile 390)", "issue": "The Postcard button sits under the floating mute/eye buttons at the bottom right and reads 'Pos…'. The 3-button row is very tight on phones.", "selector": "[data-testid=crawl-postcard-button]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Crawl postcard PNG", "issues": ["Snow dots show through the stop rows and over the header text, because the rows are rgba 0.06 and the snow is painted under the text (e.g. 'FORK•FATE', '0/4 stops •checked').", "The CHECKED IN stamp text (bold 20px) is wider than its 34px-radius circle and spills over the edges.", "Names are hard-cut at 26 characters with no ellipsis ('Venchi Chocolate & Gelato')."]},
+      {"screen": "Winter holiday stall", "issues": [".ff-market-light box-shadow uses currentColor, but no color is set, so the glow takes the inherited text color, not the bulb color. Set color to the same value as the background."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_closes_at_iter85.py", "/app/tests/valentine_check.mjs", "/app/test_reports/pytest/pytest_iter85.xml"],
+  "action_items": [
+    "Make the per-stop 'Closes in N min' chip visible on desktop and mobile; it is currently clipped by the truncate class on the meta line.",
+    "Fix the crawl footer on mobile so the Postcard button is not covered by the floating mute/eye buttons.",
+    "Optional polish: postcard snow under the text, stamp text overflow, ellipsis for long names; return closes_at: null on curated rows; clean up the 'E2E Test Diner' sponsor."
+  ],
+  "critical_code_review_comments": [
+    "PubCrawlDialog: the postcard onClick calls shareCrawlCard with no try/catch and no toast. A failure (toBlob returns null, or File/share throws) becomes an unhandled rejection, and the user gets no 'saved' feedback.",
+    "HolidayMarketLayer: setTimeout(() => setLine(''), 2600) is never cleared. If you tap again within 2.6s, the new line is wiped early by the first timer; the timer can also fire after unmount. Keep the timeout id in a ref and clear it.",
+    "The cocoa bob animation is an inline style, so the prefers-reduced-motion media queries in index.css cannot turn it off. Move it to a class.",
+    "In December, isHolidaySeason() makes every crawl postcard festive, even Pubs and Dessert. This is by design; just confirming it is intended."
+  ],
+  "updated_files": ["/app/backend/tests/test_closes_at_iter85.py", "/app/tests/valentine_check.mjs"],
+  "success_rate": {"backend": "100% for Google results (closes_at present and valid); curated rows lack the key (minor)", "frontend": "~90% (all flows work; the closes-in chip is clipped)"},
+  "seed_data_creation": "None. Only browser localStorage was changed.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Onboarding: clear localStorage, set ff_theme=winter and the hint/guide keys, set ff_whatsnew_seen to all 5 ids so no news appears, then JS-click theme-welcome-option-winter and mode-chooser-crawls (or mode-chooser-solo) and 'Skip intro'. The realm welcome shows again on every reload. Crawl: JS-click crawl-type-<key>, fill crawl-zip-a, JS-click crawl-deal-button, wait for crawl-stop-0. To get closes_at deterministically, page.route('**/api/places/search') and rewrite closes_at on the Christmas Market results. Use expect_download for crawl-postcard-button (fork-fate-crawl.png). Backend Google results are cached in memory (_PLACES_CACHE), so repeat searches at 10001 are free. Valentine is unit-checked in /app/tests/valentine_check.mjs (node)."
+}

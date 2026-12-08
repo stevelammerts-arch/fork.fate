@@ -507,8 +507,12 @@ export default function PubCrawlDialog({ open, onClose, results, mode, origin, d
                         {s.cuisine ? <span>· {s.cuisine}</span> : null}
                         {s.distance != null ? <span className="inline-flex items-center gap-1">· <MapPin className="h-3 w-3" />{s.distance} mi</span> : null}
                         {typeof s.open_now === "boolean" ? <span className={s.open_now ? "text-[#2E7D32]" : "text-[#9AA0A6]"}>· {s.open_now ? t("Open") : t("Closed")}</span> : null}
-                        {!done && minsToClose(s, now) != null ? <span className="font-bold text-[#B26A00]" data-testid={`crawl-closing-${i}`}>· {t("Closes in")} {minsToClose(s, now)} min</span> : null}
                       </p>
+                      {!done && minsToClose(s, now) != null && (
+                        <p className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-[#FFF7E0] px-2 py-0.5 text-[11px] font-bold text-[#8A5A00]" data-testid={`crawl-closing-${i}`}>
+                          <Clock className="h-3 w-3" /> {t("Closes in")} {minsToClose(s, now)} min
+                        </p>
+                      )}
                     </div>
                     {safeHttp(s.google_url) && (
                       <a href={safeHttp(s.google_url)} target="_blank" rel="noopener noreferrer" data-testid={`crawl-directions-${i}`}
@@ -585,7 +589,7 @@ export default function PubCrawlDialog({ open, onClose, results, mode, origin, d
               data-testid="crawl-postcard-button"
               className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#E2E4E7] bg-white px-3 py-2 text-xs font-bold text-[#0E0E0E] hover:bg-[#EDEEF0] disabled:opacity-40 sm:px-4 sm:py-3 sm:text-sm"
             >
-              <ImageIcon className="h-4 w-4" /> {t("Postcard")}
+              <ImageIcon className="h-4 w-4" /> <span className="hidden sm:inline">{t("Postcard")}</span>
             </button>
           </div>
 

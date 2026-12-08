@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="3" time="1.720" timestamp="2026-12-08T05:20:48.609041+00:00" hostname="agent-env-a5953802-81e6-4eca-9025-ab7fe4cd2582"><testcase classname="tests.test_closes_at_iter85" name="test_curated_has_closes_at_field" time="0.020"><failure message="AssertionError: E2E Test Diner&#10;assert 'closes_at' in {'id': '0d8793b2-2e76-4e6d-a814-4ab35f2326f9', 'name': 'E2E Test Diner', 'cuisine': 'American', 'price': '$$', ...}">def test_curated_has_closes_at_field():
+        r = requests.post(f"{API}/places/search", json={"cuisines": [], "price_levels": []}, timeout=30)
+        assert r.status_code == 200
+        d = r.json()
+        assert len(d["restaurants"]) &gt; 0
+&gt;       _check_closes_at(d["restaurants"])
+
+tests/test_closes_at_iter85.py:29: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rows = [{'id': '0d8793b2-2e76-4e6d-a814-4ab35f2326f9', 'name': 'E2E Test Diner', 'cuisine': 'American', 'price': '$$', ...}, ..., {'id': '5884e9ab-b60d-4efe-aef5-53077e351008', 'name': 'Harborline', 'cuisine': 'Seafood', 'price': '$$$', ...}, ...]
+
+    def _check_closes_at(rows):
+        for r in rows:
+&gt;           assert "closes_at" in r, r.get("name")
+E           AssertionError: E2E Test Diner
+E           assert 'closes_at' in {'id': '0d8793b2-2e76-4e6d-a814-4ab35f2326f9', 'name': 'E2E Test Diner', 'cuisine': 'American', 'price': '$$', ...}
+
+tests/test_closes_at_iter85.py:17: AssertionError</failure></testcase><testcase classname="tests.test_closes_at_iter85" name="test_google_has_closes_at[desserts-Chocolate]" time="0.435" /><testcase classname="tests.test_closes_at_iter85" name="test_google_has_closes_at[shops-Christmas Market]" time="0.356" /></testsuite></testsuites>

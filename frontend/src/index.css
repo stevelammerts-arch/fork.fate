@@ -1618,6 +1618,8 @@ body {
 }
 .ff-inbox-item{ animation: ffInboxIn 0.35s ease-out both; }
 @keyframes ffInboxIn{ from{ opacity: 0; transform: translateY(6px); } to{ opacity: 1; transform: none; } }
+/* Floating sound/eye pills step aside while any dialog is open (they sat on dialog footers) */
+body:has([role="dialog"][data-state="open"]) .ff-float-pill{ opacity: 0; pointer-events: none; }
 /* Holiday market (Winter, Nov 15 – Jan 6) */
 .ff-market-light{ animation: ffMarketTwinkle 1.8s ease-in-out infinite; box-shadow: 0 0 8px 2px currentColor; filter: blur(0.3px); }
 @keyframes ffMarketTwinkle{ 0%,100%{ opacity: 0.25; transform: scale(0.8); } 50%{ opacity: 0.95; transform: scale(1.2); } }

@@ -2,7 +2,8 @@ import { useState } from "react";
 
 // December-only Winter extra (Nov 15 – Jan 6): a snowy market stall with
 // twinkling string lights and a tappable hot-cocoa companion.
-const LIGHTS = [[4, 30], [10, 22], [16, 15], [22, 8], [28, 3], [40, 5], [52, 11], [64, 17], [76, 23], [88, 29], [96, 34]];
+const LIGHTS = [[6, 38], [11, 30], [16, 22], [21, 15], [27, 8], [38, 9], [50, 16], [62, 23], [74, 30], [86, 36], [95, 40]];
+const BULBS = ["#FFD36B", "#FF6B5E", "#7EE0A1", "#FFD36B"];
 const LINES = ["Extra marshmallows for luck!", "Warm hands, bold fates.", "Sip slow — fate's still steeping.", "Cocoa first, then destiny."];
 
 export default function HolidayMarketLayer() {
@@ -21,7 +22,7 @@ export default function HolidayMarketLayer() {
       <div className="absolute bottom-[2%] left-[2%] w-[40vw] sm:bottom-[3%] sm:left-[1%] sm:w-[16vw]" style={{ aspectRatio: "900 / 644" }} data-testid="holiday-market-stall">
         <img src="/winter-market-stall.webp" alt="" className="absolute inset-0 h-full w-full object-contain opacity-[0.42]" />
         {LIGHTS.map(([x, y], i) => (
-          <span key={i} className="ff-market-light absolute h-[3%] w-[2%] rounded-full" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${(i * 0.37) % 2}s`, background: ["#FFD36B", "#FF6B5E", "#7EE0A1", "#FFD36B"][i % 4] }} />
+          <span key={i} className="ff-market-light absolute h-[3%] w-[2%] rounded-full" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${(i * 0.37) % 2}s`, background: BULBS[i % 4], color: BULBS[i % 4] }} />
         ))}
       </div>
       <button
