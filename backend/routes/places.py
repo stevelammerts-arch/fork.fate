@@ -150,11 +150,18 @@ async def _resolve_latlng(http, req: PlacesSearchRequest):
     raise HTTPException(status_code=400, detail="Provide a location, ZIP code, or destination")
 
 
+# Chips whose literal words mislead text search ("Pop-up" → the PopUp Bagels chain).
+_CHIP_QUERY_OVERRIDES = {
+    "pop-up restaurant": "pop-up dinner chef residency supper",
+    "pop-up bar": "pop-up bar seasonal themed",
+    "holiday pop-up bar": "holiday christmas pop-up bar",
+}
 _SALON_CHIPS = {"hair salon", "barber shop", "nail salon", "day spa", "massage"}
 
 
 def _build_text_query(category: str, cuisines: list, open_now: bool = False) -> str:
     """Compose the Google textQuery from the category + selected cuisines."""
+    cuisines = [_CHIP_QUERY_OVERRIDES.get(c.lower(), c) for c in cuisines]
     joined = " ".join(cuisines)
     # "Open now" on salons/barbers = walk-in hunting: steer Google to walk-in friendly spots.
     if category == "shops" and open_now and cuisines and all(c.lower() in _SALON_CHIPS for c in cuisines):
@@ -207,6 +214,8 @@ _CUISINE_TYPE_HINTS = {
     # personal care under Shops: Google types hair_salon / barber_shop / beauty_salon
     "hair salon": ("hair", "salon", "beauty"), "barber shop": ("barber",),
     "nail salon": ("nail",), "day spa": ("spa",), "massage": ("massage", "spa"),
+    "christmas market": ("christmas", "holiday", "market", "village", "winter"),
+    "farmers market": ("farmer", "market"), "pop-up market": ("market", "pop"),
     "burgers": ("hamburger", "burger"), "steakhouse": ("steak",), "diner": ("diner",),
     "southern": ("southern", "soul"), "soul food": ("soul", "southern"), "cajun": ("cajun", "creole"),
     "mediterranean": ("mediterranean",), "greek": ("greek",), "spanish": ("spanish", "tapas"),

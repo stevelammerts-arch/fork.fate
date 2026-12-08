@@ -192,11 +192,19 @@ export const FOOD_GROUPS = [
     label: "Style",
     items: ["Fine Dining", "Gastropub", "Fusion", "Buffet", "Food Trucks", "Fast Food", "Catering"],
   },
+  { label: "Pop-ups & Themed", items: ["Pop-up Restaurant", "Themed Restaurant", "Supper Club", "Dinner Theater"] },
 ];
 export const FOOD_CUISINES = FOOD_GROUPS.flatMap((g) => g.items);
 export const DRINK_CUISINES = ["Coffee", "Espresso", "Boba Tea", "Tea House", "Smoothie", "Juice Bar", "Milkshakes", "Kombucha", "Cider", "Hot Chocolate", "Matcha", "Lemonade", "Soda Fountain"];
 export const DESSERT_CUISINES = ["Ice Cream", "Gelato", "Frozen Yogurt", "Bakery", "Cake Shops", "Custom Cakes", "Wedding Cakes", "Donuts", "Cupcakes", "Candy Shops", "Chocolate", "Crepes", "Cheesecake", "Pie", "Cookies", "Waffles", "Macarons", "Cinnamon Rolls"];
-export const SHOP_CUISINES = ["Antiques", "Thrift Store", "Hair Salon", "Barber Shop", "Nail Salon", "Day Spa", "Massage", "Vintage", "Flea Market", "Farmers Market", "Consignment", "Record Store", "Bookstore", "Pawn Shop", "Gem Store", "Jewelry Store", "Bead Shop", "Quilt Shop", "Yarn Shop", "Craft Store", "Fabric Store", "Art Supply", "Party Supplies", "Home Decor", "Furniture Store", "Candle Shop", "Plant Shop", "Garden Center", "Nursery", "Hobby Shop", "Comic Store", "Model Shop", "Trading Cards", "Toy Trains", "LEGO Store", "Toy Store", "Bicycle Shop"];
+export const SHOP_GROUPS = [
+  { label: "Markets", items: ["Christmas Market", "Farmers Market", "Flea Market", "Pop-up Market"] },
+  { label: "Salon & Self-care", items: ["Hair Salon", "Barber Shop", "Nail Salon", "Day Spa", "Massage"] },
+  { label: "Vintage & Resale", items: ["Antiques", "Thrift Store", "Vintage", "Consignment", "Pawn Shop"] },
+  { label: "Collect & Play", items: ["Record Store", "Bookstore", "Comic Store", "Hobby Shop", "Model Shop", "Trading Cards", "Toy Trains", "LEGO Store", "Toy Store", "Gem Store", "Jewelry Store", "Bicycle Shop"] },
+  { label: "Craft, Home & Garden", items: ["Craft Store", "Bead Shop", "Quilt Shop", "Yarn Shop", "Fabric Store", "Art Supply", "Party Supplies", "Home Decor", "Furniture Store", "Candle Shop", "Plant Shop", "Garden Center", "Nursery"] },
+];
+export const SHOP_CUISINES = SHOP_GROUPS.flatMap((g) => g.items);
 // Categories where ordering/delivery links make sense. A hiking trail, campground,
 // thrift store or gas station has no delivery, so the Order dropdown must be hidden
 // rather than sending people to a dead-end DoorDash search.
@@ -287,6 +295,7 @@ export const BAR_GROUPS = [
       "Bars", "Cigar Bar", "Hookah Lounge", "Tapas Bar",
     ],
   },
+  { label: "Pop-ups & Themed", items: ["Pop-up Bar", "Themed Bar", "Holiday Pop-up Bar", "Christmas Bar"] },
   {
     label: "Music & Shows",
     items: ["Live Music", "Jazz Bar", "Piano Bar", "Karaoke", "Comedy Club", "Music"],

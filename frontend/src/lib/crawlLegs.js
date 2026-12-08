@@ -1,6 +1,7 @@
 import axios from "axios";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+const dist2 = (a, b) => (a.lat - b.lat) ** 2 + ((a.lng - b.lng) * Math.cos((a.lat * Math.PI) / 180)) ** 2;
 
 /** Multi-leg crawl (e.g. Glow Up): one search per leg, one random stop from each,
  *  kept in leg order. Legs with no results are skipped. */
@@ -18,8 +19,14 @@ function pickPerLeg(lists) {
   const used = new Set();
   const ordered = [];
   for (const list of lists) {
-    const pool = list.filter((r) => !used.has(r.place_id || r.name));
+    let pool = list.filter((r) => !used.has(r.place_id || r.name));
     if (!pool.length) continue;
+    // After the first stop, stay close: pick among the 3 nearest to the previous stop.
+    const prev = ordered[ordered.length - 1];
+    if (prev?.lat != null) {
+      pool = pool.filter((r) => r.lat != null).sort((a, b) => dist2(prev, a) - dist2(prev, b)).slice(0, 3);
+      if (!pool.length) continue;
+    }
     const pick = pool[Math.floor(Math.random() * pool.length)];
     used.add(pick.place_id || pick.name);
     ordered.push(pick);

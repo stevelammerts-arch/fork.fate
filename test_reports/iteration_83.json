@@ -1,0 +1,31 @@
+{
+  "summary": "Tested the new salon/barber/spa additions to Shops: chips, walk-in open-now label, Glow Up crawl, Fresh Cut secret trophy, and the backend search for salon chips. All requested features pass. Backend: 7/7 pytest tests pass (unit tests for _build_text_query walk-ins steering and the barber_shop exemption from the 'bar' filter, plus live POST /api/places/search for ZIP 90210 with each of the 5 chips; all return source 'google' with relevant results, e.g. Barbershop Classic LA, Avra Nails, Voda Spa, Nimman Thai Massage). Frontend (Playwright, desktop 1920): Shops picker has all 5 chips. Dealing Barber Shop at 90210 gave 'Barberciaga Barber Shop' (cuisine Barber Shop) and 3 more barbershops. The open-now toggle reads 'Open now · walk-ins' with only salon chips (Barber, or Barber+Nail), and 'Open now only' with no chips, with Antiques added, and on the Food tab. The Glow Up chip exists and builds a 3-stop 'Glow Up Crawl': 1 Barber Shop, 2 Coffee, 3 Restaurant/American. 3 parallel searches (shops [Barber Shop, Hair Salon], drinks [Coffee], food []). 'New crawl' x2 kept barber -> coffee -> restaurant with no extra searches. Pubs crawl still works (1 search, 6 Pub stops, reshuffle OK). Fresh Cut: /secrets lists the hint, and peeking shows realm 'Out in the world'. A GPS check-in at a mocked location on a Barber Shop card gave the '+50 Fate Points' toast and the inbox message 'Secret trophy: “Fresh Cut”'. A check-in at Rainbow Bar & Grill (Bar And Grill) gave points but no trophy. About 12 Google searches used.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Solo > Shops > Narrow it", "issues": ["ChipSection sorts chips alphabetically and shows only 12 (COLLAPSE_LIMIT). So only Barber Shop and Day Spa show at first; Hair Salon, Nail Salon and Massage are hidden behind the '+ more' toggle ([data-testid='cuisine-toggle-more-shop type']). Putting them near the top of SHOP_CUISINES has no effect. Consider a 'Beauty & self-care' group, or pinning the salon chips."]},
+      {"screen": "Glow Up crawl window", "issues": ["Each leg's stop is picked at random within the full 50-mi radius, with no check of distance to the previous stop. The route can zigzag, e.g. barber 4.2 mi -> coffee 6.3 mi -> dinner 2.3 mi, with 'Walk to next · 6.8 mi'. Consider picking the coffee and dinner stops nearest the previous stop."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_salon_shops.py", "/app/test_reports/pytest/salon_shops.xml"],
+  "action_items": [
+    "Optional UX: make Hair Salon, Nail Salon and Massage visible without opening '+ more' (group them or pin them)",
+    "Optional UX: Glow Up legs: prefer the stop closest to the previous leg so the walking distance stays reasonable"
+  ],
+  "critical_code_review_comments": [
+    "isSalonSpot() (/barber|salon|spa\\b|massage/i) runs on any card's cuisine label. A Stay or Explore result whose Google primaryType becomes 'Spa' (resort spa, hot springs spa) would also award Fresh Cut. This is probably fine, but you could also require card.category === 'shops'.",
+    "reshuffleLegs() groups the results by r.category === leg.category. This works because the backend echoes req.category and every Glow Up leg uses a different category. Two legs sharing one category (e.g. two 'food' legs) would mix their pools.",
+    "The walk-in label checks mode === 'shops' but not allMode. It is fine as built, since chips are hidden in allMode."
+  ],
+  "updated_files": ["/app/backend/tests/test_salon_shops.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "None. Only browser localStorage was changed during testing (points, check-ins, ff_secrets_found, ff_inbox).",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Shop chips: open [data-testid=filters-toggle]. Hair, Nail and Massage need [data-testid='cuisine-toggle-more-shop type']. The chip testid is cuisine-filter-<lowercase name with a space>, e.g. 'cuisine-filter-barber shop'. Clicking a chip closes the panel. Crawls: mode-chooser-crawls shows a 4-step intro; click 'Skip intro', then crawl-type-glowup, crawl-zip-a, crawl-deal-button, crawl-stop-{i}, crawl-reshuffle-button. Check-in: listen to the /places/search response, read the card title from [data-testid=spin-result-card] h2/h3, then context.grant_permissions(['geolocation']) + set_geolocation(lat,lng) and click [data-testid=fate-checkin-button]. Secret trophies land in localStorage ff_inbox. On /secrets, titles stay hidden; look for the hint text and 'Peek at the realm'. Run pytest with -n 0 for a single file."
+}

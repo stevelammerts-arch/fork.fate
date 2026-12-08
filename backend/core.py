@@ -550,7 +550,7 @@ _PHOTO_CACHE_MAX_BYTES = 400_000  # don't cache unusually large images
 # Hard daily ceiling on billed Google search/geocode calls (abuse safety net).
 GOOGLE_SEARCH_DAILY_CAP = int(os.environ.get("GOOGLE_SEARCH_DAILY_CAP", "300"))
 # Per-visitor daily share of billed calls, so one client can't drain the shared cap.
-GOOGLE_PER_IP_DAILY_CAP = int(os.environ.get("GOOGLE_PER_IP_DAILY_CAP", "40"))
+GOOGLE_PER_IP_DAILY_CAP = int(os.environ.get("GOOGLE_PER_IP_DAILY_CAP", "80"))
 # Slice of the global cap held back for Nearby Help (essentials: ER, pharmacy...).
 GOOGLE_HELP_RESERVE_PCT = int(os.environ.get("GOOGLE_HELP_RESERVE_PCT", "15"))
 # Set per request by the server middleware; read by _google_reserve.
