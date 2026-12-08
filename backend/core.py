@@ -473,6 +473,11 @@ _ADMIN_LOGIN_GLOBAL = {"window_start": 0.0, "count": 0}
 _GLOBAL_MAX = 240                     # total attempts / window (distributed-flood backstop)
 _GLOBAL_WINDOW = 60
 _LOGIN_LOCK_INDEX_READY = False
+# IP-independent cap: even if a caller rotates or fakes its address, the admin
+# password login pauses after this many failures per window (passkeys still work).
+_ACCOUNT_KEY = "__admin_account__"
+_ACCOUNT_FAIL_MAX = 30
+_ACCOUNT_FAIL_WINDOW = 3600
 
 
 async def _ensure_login_indexes():
@@ -500,7 +505,9 @@ async def check_login_lockout(ip: str):
     now = time.time()
     doc = await db.login_failures.find_one({"_id": ip}, {"fails": 1})
     fails = [t for t in (doc or {}).get("fails", []) if now - t < _LOGIN_FAIL_WINDOW]
-    if len(fails) >= _LOGIN_FAIL_MAX:
+    acct = await db.login_failures.find_one({"_id": _ACCOUNT_KEY}, {"fails": 1})
+    acct_fails = [t for t in (acct or {}).get("fails", []) if now - t < _ACCOUNT_FAIL_WINDOW]
+    if len(fails) >= _LOGIN_FAIL_MAX or len(acct_fails) >= _ACCOUNT_FAIL_MAX:
         # Constant delay so "locked" isn't distinguishable from "wrong password" by timing.
         await asyncio.sleep(0.5)
         raise HTTPException(status_code=429, detail="Too many failed attempts. Please try again in a few minutes.")
@@ -517,6 +524,14 @@ async def record_login_failure(ip: str):
     """Append a failure timestamp atomically. $slice bounds the array so a sustained
     attack can't grow the document, and expire_at lets a TTL index reap idle rows."""
     await db.login_failures.update_one(
+        {"_id": _ACCOUNT_KEY},
+        {
+            "$push": {"fails": {"$each": [time.time()], "$slice": -(_ACCOUNT_FAIL_MAX * 2)}},
+            "$set": {"expire_at": datetime.now(timezone.utc) + timedelta(seconds=_ACCOUNT_FAIL_WINDOW * 2)},
+        },
+        upsert=True,
+    )
+    await db.login_failures.update_one(
         {"_id": ip},
         {
             "$push": {"fails": {"$each": [time.time()], "$slice": -(_LOGIN_FAIL_MAX * 2)}},
@@ -527,7 +542,7 @@ async def record_login_failure(ip: str):
 
 
 async def clear_login_failures(ip: str):
-    await db.login_failures.delete_one({"_id": ip})
+    await db.login_failures.delete_many({"_id": {"$in": [ip, _ACCOUNT_KEY]}})
 
 
 # Simple in-memory per-IP rate limiter (coarse abuse/cost protection)

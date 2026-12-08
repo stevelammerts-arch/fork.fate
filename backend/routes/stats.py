@@ -1,3 +1,4 @@
+import ipaddress
 """Community stat counters: fates dealt, crawls completed, reveal reactions,
 plus the anonymous visitor-geography pageview beacon."""
 import logging
@@ -186,13 +187,13 @@ async def _geo_for_ip(ip: str, request: Request) -> dict:
     geo = fallback
     try:
         async with httpx.AsyncClient(timeout=4) as http:
-            r = await http.get(f"http://ip-api.com/json/{ip}", params={"fields": "status,country,regionName,city"})
+            r = await http.get(f"https://ipwho.is/{ipaddress.ip_address(ip)}", params={"fields": "success,country,region,city"})
             data = r.json()
-        if data.get("status") == "success":
+        if data.get("success") is True:
             geo = {
-                "country": data.get("country") or fallback["country"],
-                "region": data.get("regionName") or "",
-                "city": data.get("city") or "",
+                "country": str(data.get("country") or fallback["country"])[:64],
+                "region": str(data.get("region") or "")[:64],
+                "city": str(data.get("city") or "")[:64],
             }
     except Exception:
         pass  # lookup is best-effort; the fallback still counts the view

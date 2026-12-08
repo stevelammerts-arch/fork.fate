@@ -22,7 +22,7 @@ def _clear_lockout(*ips):
     if not targets:
         targets = [os.environ.get("FF_TEST_CLIENT_IP", ""), "127.0.0.1"]
         targets = [t for t in targets if t]
-    mc[dbn].login_failures.delete_many({"_id": {"$in": targets}})
+    mc[dbn].login_failures.delete_many({"_id": {"$in": targets + ["__admin_account__"]}})
 
 
 @pytest.fixture(scope="module", autouse=True)

@@ -711,4 +711,5 @@ async def places_search(req: PlacesSearchRequest):
         r['ubereats_url'] = ubereats_url(r['name'], r.get('address', ''))
         r['grubhub_url'] = grubhub_url(r['name'], r.get('address', ''))
         r['order_url'] = order_url(r['name'], r.get('address', ''))
+        r.setdefault('closes_at', None)
     return {"source": "curated", "restaurants": merge_sponsors(sponsors, items)}
