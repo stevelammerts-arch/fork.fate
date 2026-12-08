@@ -13,6 +13,7 @@ import { useLang } from "../i18n/i18n";
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 const FRONT = "/merch-front-subtle.jpg";
 import { SHOPIFY_URL, productUrl, hasProduct } from "../lib/shop";
+import ShopProducts from "../components/ShopProducts";
 
 const DESIGNS = [
   { key: "dragon-scene",   theme: "Dragon's Hoard", style: "Scene",    back: "/merch-scene-dragon.webp",      accent: "#E6B23A", front: "/merch-front-dragon.jpg", blurb: "The red dragon brooding over its glittering hoard." },
@@ -128,6 +129,8 @@ export default function Shop() {
           </div>
         </div>
       </section>
+
+      <ShopProducts />
 
       <section className="mx-auto max-w-6xl px-5 py-12">
         <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">

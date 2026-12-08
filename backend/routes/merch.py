@@ -1,11 +1,58 @@
-"""Merch store: collect pre-launch 'notify me when it drops' interest."""
+"""Merch store: live Shopify catalog + pre-launch 'notify me when it drops' interest."""
+import time
 from datetime import datetime, timezone
+
+import httpx
 from fastapi import APIRouter, Depends, Request
 
 from core import db, rate_limit, require_admin, client_ip, hash_ip
 from models import MerchNotify
 
 router = APIRouter()
+
+SHOPIFY_STORE = "https://fork-fate.myshopify.com"
+_CATALOG_TTL = 30 * 60
+_catalog: dict = {"at": 0.0, "items": []}
+
+
+def _img(src: str) -> str:
+    return f"{src.split('?')[0]}?width=700"
+
+
+def _trim(products: list) -> list:
+    seen, items = set(), []
+    for p in products:
+        variants = p.get("variants") or []
+        prices = [float(v["price"]) for v in variants if v.get("price")]
+        images = [_img(i["src"]) for i in (p.get("images") or [])[:2]]
+        # skip $0 placeholders and duplicate listings (same photos)
+        if not prices or max(prices) <= 0 or not images or images[0] in seen:
+            continue
+        seen.add(images[0])
+        items.append({
+            "handle": p["handle"],
+            "title": p.get("title") or "",
+            "price": min(prices),
+            "price_varies": len(set(prices)) > 1,
+            "available": any(v.get("available") for v in variants),
+            "images": images,
+            "url": f"{SHOPIFY_STORE}/products/{p['handle']}",
+        })
+    return items
+
+
+@router.get("/shop/products", dependencies=[Depends(rate_limit(60))])
+async def shop_products():
+    """Public: the live Shopify catalog (cached 30 min; served stale if Shopify is down)."""
+    if time.time() - _catalog["at"] > _CATALOG_TTL:
+        try:
+            async with httpx.AsyncClient(timeout=10) as http:
+                r = await http.get(f"{SHOPIFY_STORE}/products.json", params={"limit": 250})
+                r.raise_for_status()
+            _catalog.update(at=time.time(), items=_trim(r.json().get("products") or []))
+        except (httpx.HTTPError, ValueError):
+            _catalog["at"] = time.time() - _CATALOG_TTL + 120  # retry in 2 min
+    return {"items": _catalog["items"], "store": SHOPIFY_STORE}
 
 
 @router.post("/merch/notify", dependencies=[Depends(rate_limit(20))])

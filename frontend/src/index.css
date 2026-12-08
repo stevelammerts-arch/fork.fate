@@ -1595,6 +1595,7 @@ body {
   92%{ opacity: 0.9; }
   100%{ transform: translate(112vw, 36vh) scale(1.05); opacity: 0; }
 }
+.ff-product-card{ animation: ffInboxIn 0.5s ease-out both; }
 /* Inbox bell position (top offset; safe-area added inline) */
 .ff-inbox-bell{ --ff-bell-top: 60px; }
 @media (min-width: 768px){ .ff-inbox-bell{ --ff-bell-top: 52px; } }
